@@ -15,11 +15,21 @@ def read_picks(path):
             rows.append((int(q), player, ticker, weight))
     return rows
 
+SUFFIX = re.compile(r'[\s,.]+(inc|incorporated|corporation|corp|company|co|ltd|limited|plc|p\.l\.c|s\.?a|se|n\.?v|ag|nv|holdings?|group|& co|&|class [a-c]|ordinary shares?)\.?$', re.I)
 def tidy(name, sym):
+    """'The Coca-Cola Company' -> 'Coca-Cola', 'Shell plc' -> 'Shell', 'JPMorgan Chase & Co.' -> 'JPMorgan Chase'."""
     if not name: return sym.split('.')[0]
-    n = re.sub(r'[,.]?\s+(Inc|Incorporated|Corporation|Corp|Company|Co|Ltd|Limited|plc|PLC|Plc|S\.?A|SE|N\.?V|AG|Holdings?|Group|Class [A-C])\.?$', '', name.strip())
-    n = re.sub(r'[,.]?\s+(Inc|Corporation|Corp|plc|PLC|Plc|Holdings|Group)\.?$', '', n)
-    return n.title() if n.isupper() and len(n) > 4 else n
+    n = re.sub(r'\s+(Ord|Ordinary)\b.*$', '', name.strip())          # London listings: 'Shell Plc Ord Eur0.07'
+    n = re.sub(r'^The\s+', '', n); n = re.sub(r'\s*\(The\)\s*$', '', n)
+    for _ in range(4): n = SUFFIX.sub('', n).strip()
+    if n.isupper() and len(n) > 4: n = n.title()
+    return n or sym.split('.')[0]
+
+def display(v, sym):
+    """Prefer Yahoo's long name; fall back to the short one when the long one is a mouthful (LVMH)."""
+    long_, short = tidy(v.get('long') or v.get('name'), sym), tidy(v.get('short'), sym) if v.get('short') else None
+    if short and len(long_) > 24 and len(short) < len(long_): return short
+    return long_
 
 def fetch(symbols, start, end):
     import yfinance as yf
@@ -47,10 +57,10 @@ def fetch(symbols, start, end):
 def fetch_info(symbols, cache):
     import yfinance as yf
     for s in symbols:
-        if s in cache: continue
+        if s in cache and 'long' in cache[s]: continue
         try:
             i = yf.Ticker(s).get_info()
-            cache[s] = {'name': tidy(i.get('shortName') or i.get('longName'), s), 'type': i.get('quoteType', '')}
+            cache[s] = {'long': i.get('longName'), 'short': i.get('shortName'), 'type': i.get('quoteType', '')}
         except Exception as e:
             print('no info for', s, e)
         time.sleep(1)
@@ -81,7 +91,8 @@ def main():
         cache = fetch_info(sorted(prices), cache)
         spy = prices.get(S['benchmarks']['S&P 500'])
         as_of = min(spy[0][-1], dt.date(S['season'], 12, 31)) if spy else today
-        out = L.compute(S, picks, prices, cache, as_of, today=min(today, dt.date(S['season'] + 1, 1, 1)))
+        names = {k: {'name': display(v, k), 'type': v.get('type', '')} for k, v in cache.items()}
+        out = L.compute(S, picks, prices, names, as_of, today=min(today, dt.date(S['season'] + 1, 1, 1)))
         out.update(league=name, title=S['title'], generated=dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), missing=sorted(missing),
                    rules=S.get('rules', {}), settings={k: S[k] for k in ('pot', 'max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps', 'savings_rate')})
         path = os.path.join(ROOT, 'docs', 'data', name + '.json')
