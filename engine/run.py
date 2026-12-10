@@ -73,8 +73,24 @@ def clean(x):
     if isinstance(x, dt.date): return x.isoformat()
     return x
 
+def write_entries():
+    """docs/data/entries.json: what the pick-entry server needs (players, deadlines, rules). No prices needed."""
+    out = {}
+    for name in sorted(os.listdir(os.path.join(ROOT, 'leagues'))):
+        f = os.path.join(ROOT, 'leagues', name, 'settings.json')
+        if not os.path.exists(f): continue
+        S = json.load(open(f))
+        if not S.get('entries'): continue
+        out[name] = dict(title=S['title'], season=S['season'], players=S['players'], period_word=L.periods(S)[2], schedule=L.schedule(S),
+                         rules={k: S[k] for k in ('max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps')},
+                         exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []), commodities=L.COMMODITIES)
+    os.makedirs(os.path.join(ROOT, 'docs', 'data'), exist_ok=True)
+    json.dump(out, open(os.path.join(ROOT, 'docs', 'data', 'entries.json'), 'w'), indent=1)
+    return out
+
 def main():
     today = dt.datetime.utcnow().date()
+    entries = write_entries()
     leagues = sorted(d for d in os.listdir(os.path.join(ROOT, 'leagues')) if os.path.isdir(os.path.join(ROOT, 'leagues', d)))
     cache = json.load(open(INFO_FILE)) if os.path.exists(INFO_FILE) else {}
     os.makedirs(os.path.join(ROOT, 'docs', 'data'), exist_ok=True)
@@ -94,15 +110,16 @@ def main():
         names = {k: {'name': display(v, k), 'type': v.get('type', '')} for k, v in cache.items()}
         out = L.compute(S, picks, prices, names, as_of, today=min(today, dt.date(S['season'] + 1, 1, 1)))
         out.update(league=name, title=S['title'], generated=dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), missing=sorted(missing),
-                   rules=S.get('rules', {}), settings={k: S[k] for k in ('pot', 'max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps', 'savings_rate')})
+                   rules=S.get('rules', {}), entries=name in entries, exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []),
+                   settings={k: S[k] for k in ('pot', 'max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps', 'savings_rate')})
         path = os.path.join(ROOT, 'docs', 'data', name + '.json')
         if not prices and os.path.exists(path):
             print('no prices at all for', name, '- keeping yesterday\'s file'); old = json.load(open(path)); old['stale'] = True; out = old
         json.dump(clean(out), open(path, 'w'), separators=(',', ':'), allow_nan=False)
-        index.append(dict(league=name, title=S['title'], season=S['season'], primary=S.get('primary', False)))
+        index.append(dict(league=name, title=S['title'], season=S['season'], primary=S.get('primary', False), entries=name in entries))
         print(name, 'as of', as_of, 'missing', missing)
     json.dump(index, open(os.path.join(ROOT, 'docs', 'data', 'index.json'), 'w'), indent=1)
     json.dump(cache, open(INFO_FILE, 'w'), indent=1, sort_keys=True)
 
 if __name__ == '__main__':
-    main()
+    write_entries() if '--entries' in sys.argv else main()

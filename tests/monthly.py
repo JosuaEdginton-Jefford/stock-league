@@ -45,6 +45,12 @@ P['Sid'][2] = {'SINK': round(s1, 4), 'AAA': round((1 - round(s1, 4)) / 3, 4), 'C
 P['Sid'][3] = {'SINK': .02, 'AAA': .33, 'CCC': .33, 'DDD': .32}
 expect = {('Moe', 1, 'MOON'): 'OK', ('Moe', 2, 'MOON'): 'OK', ('Moe', 3, 'MOON'): 'Topped up over the cap', ('Sid', 1, 'SINK'): 'OK', ('Sid', 2, 'SINK'): 'OK', ('Sid', 3, 'SINK'): 'Under 5%'}
 picks = [(q, n, t, w) for n, qs in P.items() for q, h in qs.items() for t, w in h.items()]
+# A skipped month keeps the team as it has grown (margin-called shorts drop out): PE is what each player really held
+def carried(h, q): sh = share(h, q); return {t: (-v if h[t] < 0 else v) for t, v in sh.items() if v > 1e-12}
+PE = {pl: dict(qs) for pl, qs in P.items()}
+for pl in PE:
+    for q in range(2, 13):
+        if q not in PE[pl] and q - 1 in PE[pl]: PE[pl][q] = carried(PE[pl][q - 1], q - 1)
 prices = {t: (D, list(map(float, feed[t]))) for t in feed}; info = {t: {'name': t, 'type': 'EQUITY'} for t in feed}
 S = dict(season=2026, period='month', pot=10000, max_weight=1 / 3, min_weight=.05, min_picks=4, max_picks=6, swaps=2, savings_rate=.04,
          benchmarks={'S&P 500': 'SPY', 'World tracker': 'VT'}, exchange_suffixes=[''], players=list(P))
@@ -59,12 +65,14 @@ for as_of in [dt.date(2026, 1, 20), dt.date(2026, 2, 27), dt.date(2026, 4, 10), 
     for pl in P:
         v = 1e4
         for q in range(1, 13):
-            if as_of > ME[q - 1] and q in P[pl]:
+            if as_of > ME[q - 1] and q in PE[pl]:
                 if v <= 0: break
-                v *= grow(P[pl][q], q, as_of)
+                v *= grow(PE[pl][q], q, as_of)
         got = next(r['pot'] for r in out['leaderboard'] if r['player'] == pl); eq(f'{as_of} pot {pl}', got, v)
+    carried_rows = sum(1 for r in out['picks'] if r.get('carried')); eq(f'{as_of} carried rows', carried_rows, sum(len(PE[pl][q]) for pl in P for q in PE[pl] if q not in P[pl] and as_of > ME[q - 1]))
     for r in out['picks']:
-        h = P[r['player']][r['q']]; t = r['ticker']
+        if r.get('carried'): eq(f"{as_of} carried weight {r['player']} M{r['q']} {r['ticker']}", r['w'], PE[r['player']][r['q']][r['ticker']])
+        h = PE[r['player']][r['q']]; t = r['ticker']
         if ME[r['q'] - 1] >= as_of: continue  # month not started: growth so far isn't final
         if (r['player'], r['q'], t) in expect: eq(f"{as_of} check {r['player']} M{r['q']} {t}", r['check'], expect[(r['player'], r['q'], t)])
         elif r['check'] != 'OK': bad.append((f"{as_of} unexpected check {r['player']} M{r['q']} {t}", r['check'], 'OK'))
@@ -72,12 +80,12 @@ for as_of in [dt.date(2026, 1, 20), dt.date(2026, 2, 27), dt.date(2026, 4, 10), 
             c = called(h, t, r['q'], as_of); eq(f"{as_of} call {r['player']} {t}", r['called'], c.isoformat() if c else None)
             if c:
                 debt = -h[t] * (mv(t, ME[r['q'] - 1], c) - level(h)); start = 1e4
-                for q in range(1, r['q']): start *= grow(P[r['player']][q], q, ME[q])
+                for q in range(1, r['q']): start *= grow(PE[r['player']][q], q, ME[q])
                 eq(f'{as_of} debt', r['debt'], debt * start)
     for pl in P:
         for q in range(2, 13):
-            if q in P[pl] and q - 1 in P[pl]:
-                a, b = set(P[pl][q]) - {'CASH'}, set(P[pl][q - 1]) - {'CASH'}; eq(f'{as_of} swaps {pl} M{q}', out['swaps'][pl][str(q)] if str(q) in out['swaps'][pl] else out['swaps'][pl][q], max(len(a - b), len(b - a)))
+            if q in PE[pl] and q - 1 in PE[pl] and as_of > ME[q - 1]:
+                a, b = set(PE[pl][q]) - {'CASH'}, set(PE[pl][q - 1]) - {'CASH'}; eq(f'{as_of} swaps {pl} M{q}', out['swaps'][pl][str(q)] if str(q) in out['swaps'][pl] else out['swaps'][pl][q], max(len(a - b), len(b - a)))
     rp = out['reports']['Moe'][cq] if cq in out['reports']['Moe'] else None
 print(f'{n[0]} checks,', 'ALL MATCH' if not bad else f'{len(bad)} MISMATCHES'); [print('   ', b) for b in bad[:20]]
 out = L.compute(S, picks, prices, info, dt.date(2026, 4, 15))

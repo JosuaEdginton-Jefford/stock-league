@@ -46,5 +46,6 @@
   "AAIF.L",
   "XLON:AAIF"
  ],
- "period": "month"
+ "period": "month",
+ "entries": true
 }

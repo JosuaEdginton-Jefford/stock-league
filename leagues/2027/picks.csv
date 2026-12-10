@@ -1,9 +1,12 @@
-# One row per holding. Edit this on GitHub: open the file, tap the pencil, add rows, Commit changes.
+# Players lock in their teams in the app (Team tab), and the picks server writes them here after each deadline.
+# You can still edit by hand: open the file on GitHub, tap the pencil, add rows, Commit changes.
 # month: 1 to 12 (1 = January). player: exactly as in settings.json.
 # ticker: exchange code and ticker (XLON:SHEL, XNAS:NVDA, XNYS:KO), a Yahoo symbol (SHEL.L, NVDA),
 #         a commodity (GOLD, SILVER, PLATINUM, COPPER, BRENT, NATGAS, WHEAT, COFFEE, COCOA, SUGAR) or CASH.
 # weight: 30% for a holding, -20% for a short. Each player's weights add up to 100%, ignoring minus signs.
 #   No more than 33.33% each, unless a holding has grown past that: then keep it at its Now figure in the app.
+#   Or write keep: the holding stays at whatever share it has grown to by the change.
+# A month with no rows for a player keeps their previous team as it has grown.
 # Example:
 # 1,Jos,XNAS:NVDA,30%
 # 1,Jos,XNAS:TSLA,-20%

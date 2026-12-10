@@ -1,0 +1,133 @@
+{
+ "2027": {
+  "title": "Stock league 2027",
+  "season": 2027,
+  "players": [
+   "Ameer",
+   "Jos",
+   "Asfan"
+  ],
+  "period_word": "month",
+  "schedule": [
+   {
+    "n": 1,
+    "label": "Jan",
+    "change": "2026-12-31",
+    "deadline": "2026-12-30T22:00:00Z"
+   },
+   {
+    "n": 2,
+    "label": "Feb",
+    "change": "2027-01-29",
+    "deadline": "2027-01-28T22:00:00Z"
+   },
+   {
+    "n": 3,
+    "label": "Mar",
+    "change": "2027-02-26",
+    "deadline": "2027-02-25T22:00:00Z"
+   },
+   {
+    "n": 4,
+    "label": "Apr",
+    "change": "2027-03-31",
+    "deadline": "2027-03-30T21:00:00Z"
+   },
+   {
+    "n": 5,
+    "label": "May",
+    "change": "2027-04-30",
+    "deadline": "2027-04-29T21:00:00Z"
+   },
+   {
+    "n": 6,
+    "label": "Jun",
+    "change": "2027-05-28",
+    "deadline": "2027-05-27T21:00:00Z"
+   },
+   {
+    "n": 7,
+    "label": "Jul",
+    "change": "2027-06-30",
+    "deadline": "2027-06-29T21:00:00Z"
+   },
+   {
+    "n": 8,
+    "label": "Aug",
+    "change": "2027-07-30",
+    "deadline": "2027-07-29T21:00:00Z"
+   },
+   {
+    "n": 9,
+    "label": "Sep",
+    "change": "2027-08-31",
+    "deadline": "2027-08-30T21:00:00Z"
+   },
+   {
+    "n": 10,
+    "label": "Oct",
+    "change": "2027-09-30",
+    "deadline": "2027-09-29T21:00:00Z"
+   },
+   {
+    "n": 11,
+    "label": "Nov",
+    "change": "2027-10-29",
+    "deadline": "2027-10-28T21:00:00Z"
+   },
+   {
+    "n": 12,
+    "label": "Dec",
+    "change": "2027-11-30",
+    "deadline": "2027-11-29T22:00:00Z"
+   }
+  ],
+  "rules": {
+   "max_weight": 0.3333333333,
+   "min_weight": 0.05,
+   "min_picks": 4,
+   "max_picks": 6,
+   "swaps": 2
+  },
+  "exchange_suffixes": [
+   "",
+   ".L",
+   ".DE",
+   ".PA",
+   ".AS",
+   ".MI",
+   ".MC",
+   ".SW",
+   ".HK",
+   ".AX",
+   ".TO",
+   ".T"
+  ],
+  "banned": [
+   "SMT.L",
+   "XLON:SMT",
+   "FCIT.L",
+   "XLON:FCIT",
+   "PCT.L",
+   "XLON:PCT",
+   "ATST.L",
+   "XLON:ATST",
+   "MNKS.L",
+   "XLON:MNKS",
+   "AAIF.L",
+   "XLON:AAIF"
+  ],
+  "commodities": {
+   "GOLD": "GC=F",
+   "SILVER": "SI=F",
+   "PLATINUM": "PL=F",
+   "COPPER": "HG=F",
+   "BRENT": "BZ=F",
+   "NATGAS": "NG=F",
+   "WHEAT": "ZW=F",
+   "COFFEE": "KC=F",
+   "COCOA": "CC=F",
+   "SUGAR": "SB=F"
+  }
+ }
+}

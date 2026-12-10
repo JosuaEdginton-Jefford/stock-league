@@ -67,6 +67,38 @@ def periods(S):
         return [dt.date(y - 1, 12, 31)] + ends, MONTHS[:], 'month'
     return [dt.date(y - 1, 12, 31), dt.date(y, 3, 31), dt.date(y, 6, 30), dt.date(y, 9, 30), dt.date(y, 12, 31)], ['Q1', 'Q2', 'Q3', 'Q4'], 'quarter'
 
+def easter(y):
+    a, b, c = y % 19, y // 100, y % 100; d, e = b // 4, b % 4; g = (8 * b + 13) // 25; h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4; l = (32 + 2 * e + 2 * i - h - k) % 7; m = (a + 11 * h + 22 * l) // 451
+    mo = (h + l - 7 * m + 114) // 31; return dt.date(y, mo, (h + l - 7 * m + 114) % 31 + 1)
+def nth_weekday(y, m, wd, n):  # n-th (1-based, -1 = last) weekday wd of a month
+    if n > 0:
+        d = dt.date(y, m, 1); return d + dt.timedelta((wd - d.weekday()) % 7 + 7 * (n - 1))
+    d = dt.date(y, m + 1, 1) - dt.timedelta(1) if m < 12 else dt.date(y, 12, 31); return d - dt.timedelta((d.weekday() - wd) % 7)
+def market_holidays(y):
+    """Days the New York or London exchanges are shut (either one counts, so deadlines stay safe)."""
+    def obs(d):  # weekend holidays move to a weekday
+        return d - dt.timedelta(1) if d.weekday() == 5 else d + dt.timedelta(1) if d.weekday() == 6 else d
+    e = easter(y); xmas = dt.date(y, 12, 25)
+    h = {obs(dt.date(y, 1, 1)), dt.date(y, 1, 1) + dt.timedelta(2) if dt.date(y, 1, 1).weekday() == 5 else obs(dt.date(y, 1, 1)),
+         e - dt.timedelta(2), e + dt.timedelta(1), nth_weekday(y, 1, 0, 3), nth_weekday(y, 2, 0, 3), nth_weekday(y, 5, 0, 1), nth_weekday(y, 5, 0, -1),
+         obs(dt.date(y, 6, 19)), obs(dt.date(y, 7, 4)), nth_weekday(y, 8, 0, -1), nth_weekday(y, 9, 0, 1), nth_weekday(y, 11, 3, 4),
+         obs(xmas), dt.date(y, 12, 26) if dt.date(y, 12, 26).weekday() < 5 else xmas + dt.timedelta((7 - xmas.weekday()) % 7 + 1)}
+    if xmas.weekday() >= 5: h |= {xmas + dt.timedelta(7 - xmas.weekday()), xmas + dt.timedelta(8 - xmas.weekday())}
+    return h
+def change_day(d):
+    """The last day on or before d when both markets trade: the close that a change is priced at."""
+    while d.weekday() >= 5 or d in market_holidays(d.year): d -= dt.timedelta(1)
+    return d
+def schedule(S):
+    """For each month or quarter: the close the new picks start from, and the 10pm-the-night-before deadline (UTC)."""
+    from zoneinfo import ZoneInfo
+    ST, labels, word = periods(S); out = []
+    for n in range(1, len(ST)):
+        c = change_day(ST[n - 1]); due = dt.datetime.combine(c - dt.timedelta(1), dt.time(22), ZoneInfo('Europe/London'))
+        out.append(dict(n=n, label=labels[n - 1], change=c.isoformat(), deadline=due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')))
+    return out
+
 def parse_weight(x):
     s = str(x).strip().replace('%', '')
     v = float(s)
@@ -86,7 +118,8 @@ def compute(S, picks, prices, info, as_of, report_quarter=None, today=None):
     rows = []
     for i, (q, pl, t, w) in enumerate(picks):
         t = t.strip().upper(); sym = yahoo(t)
-        rows.append(dict(i=i, q=int(q), player=pl.strip(), ticker=t, sym=sym, w=parse_weight(w)))
+        keep = str(w).strip().lower() == 'keep'
+        rows.append(dict(i=i, q=int(q), player=pl.strip(), ticker=t, sym=sym, w=None if keep else parse_weight(w), keep=keep))
     def nm(r):
         if r['ticker'] == 'CASH': return 'Cash'
         if r['ticker'] in COMMODITIES: return r['ticker'].title()
@@ -95,8 +128,8 @@ def compute(S, picks, prices, info, as_of, report_quarter=None, today=None):
     def move(sym, a, b):
         p0, p1 = px.on(sym, a), px.on(sym, b)
         return None if p0 is None or p1 is None else p1 / p0 - 1
-    # ---- margin calls and per-row values for every quarter
-    for r in rows:
+    # ---- margin calls and per-row values, one period at a time
+    def process(r):
         q = r['q']; a, e = ST[q - 1], min(ST[q], as_of); hold = q_rows(r['player'], q)
         r['name'] = nm(r); r['short'] = r['w'] < 0; r['called'] = None; r['level'] = None
         r['ret'] = 0.0 if r['ticker'] == 'CASH' else (move(r['sym'], a, e) if as_of > a else None)
@@ -122,21 +155,49 @@ def compute(S, picks, prices, info, as_of, report_quarter=None, today=None):
         tot = sum(vals.values())
         return {k: v / tot for k, v in vals.items()} if tot > 0 else {}
     def key(r): return r['ticker'] + (' short' if r['w'] < 0 else '')
+    def resolve_keeps(pl, q):
+        """'keep' rows take whatever share the holding has grown to by the change date; the other rows are
+        scaled to fill the rest, so a team picked weeks early still adds up to 100% on the day."""
+        hold = q_rows(pl, q); keeps = [r for r in hold if r['keep']]
+        if not keeps: return
+        prev = {r['ticker']: r for r in q_rows(pl, q - 1)} if q > 1 else {}
+        grown = value_share(pl, q - 1, ST[q - 1]) if prev else {}
+        for r in keeps:
+            p = prev.get(r['ticker'])
+            r['w'] = 0.0 if p is None else (-1 if p['w'] < 0 else 1) * grown.get(key(p), 0.0)
+            r['not_held'] = p is None
+        rest = [r for r in hold if not r['keep']]
+        K, E = sum(abs(r['w']) for r in keeps), sum(abs(r['w']) for r in rest)
+        for r in rest:
+            r['entered'] = r['w']
+            if E > 0 and abs(K + E - 1) <= 0.05: r['w'] *= (1 - K) / E
+    for q in range(1, NP + 1):
+        if q > 1 and as_of > ST[q - 1]:  # skipped a month: keep the team as it has grown
+            for pl in players:
+                if not q_rows(pl, q) and q_rows(pl, q - 1):
+                    for p in q_rows(pl, q - 1):
+                        if p['called']: continue
+                        rows.append(dict(i=len(rows), q=q, player=pl, ticker=p['ticker'], sym=p['sym'], w=None, keep=True, carried=True))
+        for pl in {r['player'] for r in rows if r['q'] == q}: resolve_keeps(pl, q)
+        for r in [r for r in rows if r['q'] == q]: process(r)
+    rows[:] = [r for r in rows if not (r.get('carried') and abs(r['w']) < 1e-12)]
     for r in rows:
         q = r['q']; hold = q_rows(r['player'], q)
         grown = value_share(r['player'], q - 1, ST[q - 1]).get(key(r)) if q > 1 else None  # what it had grown to by the change date
         r['grown_to'] = grown
-        kept = grown is not None and abs(r['w']) <= grown + LEEWAY  # not topped up
+        w_chk = r.get('entered', r['w'])  # a scaled row is judged on what the player typed
+        kept = grown is not None and abs(w_chk) <= grown + LEEWAY  # not topped up
         # checks, same order as the workbook
         twice = sum(1 for h in hold if h['ticker'] == r['ticker']) > 1
         typ = info.get(r['sym'], {}).get('type', '')
         if r['ticker'] != 'CASH' and not px.has(r['sym']): chk = 'Unknown ticker'
         elif r['ticker'] != 'CASH' and (typ in ('ETF', 'MUTUALFUND', 'INDEX') or r['ticker'] in S.get('banned', []) or r['sym'] in S.get('banned', [])
                                         or (suffix(r['sym']) not in allowed and r['ticker'] not in COMMODITIES)): chk = 'Banned'
+        elif r.get('not_held'): chk = 'Nothing to keep'
         elif twice: chk = 'Picked twice'
         elif r['ticker'] == 'CASH' and r['w'] < 0: chk = 'Cash cannot be short'
-        elif r_half(abs(r['w']), 4) > r_half(S['max_weight'], 4) and not kept: chk = 'Over the cap' if grown is None or grown <= S['max_weight'] else 'Topped up over the cap'
-        elif r['ticker'] != 'CASH' and r_half(abs(r['w']), 4) < S['min_weight'] and not (grown is not None and abs(abs(r['w']) - grown) <= LEEWAY): chk = 'Under 5%'
+        elif r_half(abs(w_chk), 4) > r_half(S['max_weight'], 4) and not kept: chk = 'Over the cap' if grown is None or grown <= S['max_weight'] else 'Topped up over the cap'
+        elif r['ticker'] != 'CASH' and r_half(abs(w_chk), 4) < S['min_weight'] and not (grown is not None and abs(abs(w_chk) - grown) <= LEEWAY): chk = 'Under 5%'
         elif r['ret'] is None and today > ST[q] and r['ticker'] != 'CASH': chk = 'No price'
         else: chk = 'OK'
         r['check'] = chk
@@ -165,7 +226,7 @@ def compute(S, picks, prices, info, as_of, report_quarter=None, today=None):
         r['debt'] = r['debt_share'] * pot_end(r['player'], r['q'] - 1) if r['debt_share'] and r['debt_share'] >= 0.00005 else None
     # ---- swaps and referee
     def swaps(pl, q):
-        if q == 1 or not q_rows(pl, q): return 0
+        if q == 1 or not q_rows(pl, q) or not q_rows(pl, q - 1): return 0
         new = [key(r) for r in q_rows(pl, q) if r['ticker'] != 'CASH'] or ['none']
         old = [key(r) for r in q_rows(pl, q - 1) if r['ticker'] != 'CASH'] or ['none']
         return max(sum(1 for k in new if k not in old), sum(1 for k in old if k not in new))
@@ -238,9 +299,15 @@ def compute(S, picks, prices, info, as_of, report_quarter=None, today=None):
                'players': {p: [pot0] + [round(pot_at(p, d), 2) for d in days] for p in players},
                'benchmarks': {l: [pot0] + [round(pot0 * (1 + bench_ret(s, ST[0], d)), 2) for d in days] for l, s in benches.items()}}
     awards = make_awards(stats, players, cq)
+    teams = {p: {} for p in players}
+    for p in players:
+        for q in sorted({r['q'] for r in rows if r['player'] == p}):
+            sh = value_share(p, q, show) if as_of > ST[q - 1] else None
+            teams[p][q] = [dict(ticker=r['ticker'], name=nm(r), w=r['w'], keep=r['keep'], carried=bool(r.get('carried')), check=r['check'],
+                                now=None if sh is None else (-1 if r['w'] < 0 else 1) * sh.get(key(r), 0.0)) for r in q_rows(p, q)]
     return dict(season=y, as_of=show.isoformat(), started=started, quarter=cq, week_from=week_from.isoformat(), prev_day=prev_day.isoformat(),
                 quarter_dates=[d.isoformat() for d in ST], players=players, leaderboard=board, benchmarks=bench_rows, chat=msg,
-                stats=stats, awards=awards, reports=reports, history=history,
+                stats=stats, awards=awards, reports=reports, history=history, teams=teams, schedule=schedule(S),
                 referee={p: {q: verdict(p, q) for q in range(1, NP + 1) if q_rows(p, q)} for p in players},
                 swaps={p: {q: swaps(p, q) for q in range(1, NP + 1)} for p in players}, period_labels=labels, period_word=word,
                 picks=[{k: (v.isoformat() if isinstance(v, dt.date) else v) for k, v in r.items() if k != 'i'} for r in rows],

@@ -1,0 +1,18 @@
+{
+  // Pick-entry server for the stock league. Cloudflare deploys this folder whenever it changes on GitHub.
+  "name": "stock-league",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // Holds PINs and sealed picks. Cloudflare creates it on the first deploy.
+  "kv_namespaces": [{ "binding": "PICKS" }],
+  // Every 15 minutes: write any picks whose deadline has passed into picks.csv.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "REPO": "JosuaEdginton-Jefford/stock-league",
+    "BRANCH": "main",
+    "GITHUB_API": "https://api.github.com",
+    "YAHOO": "https://query2.finance.yahoo.com"
+  },
+  "observability": { "enabled": true }
+  // Secret, added in the Cloudflare dashboard: GITHUB_TOKEN (a fine-grained token that can edit this repo's contents).
+}

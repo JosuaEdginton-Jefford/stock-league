@@ -28,8 +28,8 @@ main{max-width:760px;margin:auto;padding:12px 12px calc(84px + env(safe-area-ins
 .card{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:14px;margin-bottom:12px}
 .note{background:var(--lime);color:#0e3329;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
 .note b{display:block}.x{float:right;background:none;border:0;font-size:20px;line-height:1;padding:0 4px;min-height:32px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
-nav button{background:none;border:0;padding:8px 0 9px;font-size:11.5px;font-weight:500;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{background:none;border:0;padding:8px 0 9px;font-size:11px;font-weight:500;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
 nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{color:var(--deep)}:root[data-dark] nav button[aria-current=page]{color:#8fd6b4}
 @media (prefers-color-scheme:dark){nav button[aria-current=page]{color:#8fd6b4}}
@@ -40,6 +40,7 @@ nav button[aria-current=page]{color:var(--deep)}:root[data-dark] nav button[aria
 <main id="main" aria-live="polite"></main>
 <nav aria-label="Sections">
 <button data-v="table" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Table</button>
+<button data-v="team"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-.6 1.6-2.1 2.6-4 2.6S8.6 4.6 8 3z"/></svg>Team</button>
 <button data-v="race"><svg viewBox="0 0 24 24"><path d="M3 19l6-7 4 3 8-10"/><path d="M15 5h6v6"/></svg>Race</button>
 <button data-v="players"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
 <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
@@ -87,6 +88,30 @@ pre{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:0}
 .btn{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-weight:600;font-size:16px;margin-top:12px}
 </style>
 
+<style>
+.tm-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.tm-h h2{font-size:22px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.who .chip{font-size:12.5px}.who .chip.in{background:var(--deep);color:#fff}
+.pin{display:flex;gap:8px;margin-top:10px}.pin input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:20px;letter-spacing:.25em;background:var(--card);color:var(--ink)}
+.pin .btn{margin:0;width:auto;padding:0 18px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}
+.pr .t{font-weight:600;font-size:15.5px}.m{font-size:12.5px;color:var(--soft)}
+.wt{display:flex;align-items:center;gap:4px;font-weight:600}
+.wt input{width:78px;height:44px;border:1px solid var(--line);border-radius:10px;text-align:right;padding:0 10px;font:600 17px Inter,sans-serif;background:var(--card);color:var(--ink)}
+.wt input.kp{color:var(--soft);font-style:italic;background:var(--tint)}
+.rowctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;height:32px;padding:0 13px;font-size:13px}.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.lnk{background:none;border:0;color:var(--up);font-weight:600;font-size:13px;padding:6px 2px;min-height:32px}
+.err{grid-column:1/-1;color:var(--down);font-size:12.5px}.err:empty{display:none}
+.srch input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)}
+.cm{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.cm button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;height:34px;padding:0 12px;font-size:13px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .m{text-align:right}
+.sum{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 18px #0000001a}
+.sl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}.sl b{color:var(--ink);font-variant-numeric:tabular-nums}.sl b.down{color:var(--down)}
+.prob{margin:8px 0 0;font-size:13.5px;color:var(--down)}
+.btn[disabled]{opacity:.45}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.btn.small{height:40px;font-size:14px;margin-top:8px}
+.ok{color:var(--up);font-weight:600}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s),main=$('#main'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -110,7 +135,7 @@ async function load(name){
   $('#sub').textContent=D.started?`Prices as of ${day(D.as_of)} · ${PLL(D.quarter)}`+(gen?` · updated ${gen.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}`:''):`Season starts at the close on ${day(D.quarter_dates[0])}`;
   who=who&&D.players.includes(who)?who:D.players[0];qv=D.quarter;draw()
 }
-function draw(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));({table,race,players,stats,chat})[view]();window.scrollTo(0,0)}
+function draw(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));({table,team,race,players,stats,chat})[view]();window.scrollTo(0,0)}
 
 function tip(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -119,7 +144,10 @@ function tip(){
 }
 function table(){
   const lb=D.leaderboard,flags=D.missing&&D.missing.length?`<div class="note"><b>No prices for ${esc(D.missing.join(', '))}</b>Check those tickers in the picks file.</div>`:'';
-  const pre=D.started?'':`<div class="note"><b>The season starts at the close on ${day(D.quarter_dates[0])}</b>Everyone's on ${gbp(D.settings.pot)}. Picks are due by 10pm the night before.</div>`;
+  const nx=D.entries&&(D.schedule||[]).find(s=>Date.parse(s.deadline)>Date.now());
+  const pick=nx?`<button class="btn small" id="goteam" style="max-width:280px">Pick your ${LONG[nx.label]||nx.label} team</button>`:'';
+  const pre=D.started?(nx?`<div class="note"><b>${LONG[nx.label]||nx.label} changes lock ${when(nx.deadline)}</b>Do nothing and your team rolls over as it has grown.${pick}</div>`:'')
+    :`<div class="note"><b>The season starts at the close on ${day(D.quarter_dates[0])}</b>Everyone's on ${gbp(D.settings.pot)}. Picks lock ${nx?when(nx.deadline):'at 10pm the night before'}.${pick}</div>`;
   main.innerHTML=tip()+pre+flags+`<div class="card" style="padding:4px 12px">${lb.map(r=>`
    <button class="row" data-p="${esc(r.player)}"><span class="rk">${r.rank}</span><span class="nm">${esc(r.player)}</span><span class="pot num">${gbp(r.pot)}</span>
    <span class="chips">${D.started?`<span class="chip num ${cls(r.today)}">${pc(r.today)} today</span><span class="chip num ${cls(r.week)}">${pc(r.week)} week</span>
@@ -131,7 +159,7 @@ function table(){
    <span class="chips">${D.started?`<span class="chip num ${cls(b.today)}">${pc(b.today)} today</span><span class="chip num ${cls(b.week)}">${pc(b.week)} week</span><span class="soft">${esc(b.beat)}</span>`:''}</span></div>`).join('')}</div>
    ${D.margin_calls.length?`<p class="sec">Margin calls this season</p><div class="card">${D.margin_calls.slice().reverse().map(m=>`<p style="margin:0 0 6px"><b>${esc(m.player)}</b> on ${esc(m.name.replace(' (short, margin called)',''))}, ${day(m.date)}${m.debt?` <span class="chip owe">${gbp(m.debt)} debt</span>`:''}</p>`).join('')}</div>`:''}`;
   main.querySelectorAll('.row[data-p]').forEach(b=>b.onclick=()=>{who=b.dataset.p;qv=D.quarter;view='players';draw()});
-  const x=$('#tipx');if(x)x.onclick=()=>{ls.tipped=1;save();table()}
+  const x=$('#tipx');if(x)x.onclick=()=>{ls.tipped=1;save();table()};const g=$('#goteam');if(g)g.onclick=()=>{view='team';draw()}
 }
 
 function race(){
@@ -199,6 +227,164 @@ function chat(){
   const txt=D.chat.join('\n');
   main.innerHTML=`<div class="card"><h2 style="font-size:20px">This week's message</h2><p class="soft" style="margin:4px 0 12px;font-size:13px">Copy it into the group chat.</p><pre id="msg">${esc(txt)}</pre><button class="btn" id="cp">Copy message</button></div>`;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cp').textContent='Copied'}catch(_){const g=getSelection(),r=document.createRange();r.selectNodeContents($('#msg'));g.removeAllRanges();g.addRange(r);$('#cp').textContent='Selected, now copy'}setTimeout(()=>$('#cp').textContent='Copy message',1800)}
+}
+
+// ---------- Team: pick next month's team from your phone ----------
+const MIC={XNYS:'',XNAS:'',ARCX:'',BATS:'',XLON:'.L',XETR:'.DE',XPAR:'.PA',XAMS:'.AS',XMIL:'.MI',BMEX:'.MC',XSWX:'.SW',XHKG:'.HK',XASX:'.AX',XTSE:'.TO',XTKS:'.T'};
+const EXCH={'':'US','.L':'London','.DE':'Frankfurt','.PA':'Paris','.AS':'Amsterdam','.MI':'Milan','.MC':'Madrid','.SW':'Zurich','.HK':'Hong Kong','.AX':'Sydney','.TO':'Toronto','.T':'Tokyo'};
+const COMM={GOLD:'Gold',SILVER:'Silver',PLATINUM:'Platinum',COPPER:'Copper',BRENT:'Brent oil',NATGAS:'Natural gas',WHEAT:'Wheat',COFFEE:'Coffee',COCOA:'Cocoa',SUGAR:'Sugar'};
+const sfx=t=>t.lastIndexOf('.')>0?t.slice(t.lastIndexOf('.')):'';
+const norm=t=>{t=t.trim().toUpperCase();if(t.includes(':')){const[ex,x]=t.split(':');return x.replace(/\.$/,'').replace(/\./g,'-')+(ex in MIC?MIC[ex]:'.'+ex)}return t};
+const meta=t=>t==='CASH'?'Earns nothing. Covers shorts.':COMM[t]?'Commodity':`${t} · ${EXCH[sfx(t)]??sfx(t).slice(1)}`;
+const when=s=>new Date(s).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Europe/London'}).replace(':00','').replace(' am','am').replace(' pm','pm');
+const left=ms=>ms<=0?'locked':ms<3600e3?`${Math.max(1,Math.round(ms/60e3))} min left`:ms<48*3600e3?`${Math.round(ms/3600e3)} hours left`:`${Math.floor(ms/86400e3)} days left`;
+let API=null,T=null;
+async function api(path,body){
+  let r;try{r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})}catch(_){throw new Error('Couldn\'t reach the picks server. Check your signal.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Object.assign(new Error(j.error||'The picks server had a problem. Try again.'),{status:r.status});return j
+}
+async function team(){
+  if(!D.entries){main.innerHTML=`<p class="empty">This league doesn't take picks from the app.</p>`;return}
+  if(API===null){try{API=((await (await fetch('config.json?t='+Date.now())).json()).api||'').replace(/\/$/,'')}catch(_){API=''}}
+  if(!API){main.innerHTML=`<div class="card"><h2 style="font-size:20px">Picking from the app is nearly ready</h2><p class="soft" style="margin:6px 0 0">It switches on once the picks server is connected.</p></div>`;return}
+  const lg=D.league;if(!T||T.lg!==lg)T={lg,res:null,q:''};
+  main.innerHTML='<p class="empty">Loading your team…</p>';
+  try{T.st=await api('/api/status?league='+encodeURIComponent(lg))}catch(e){main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  const a=(ls.auth||{})[lg];if(!a){signin();return}
+  try{T.me=await api('/api/me',{league:lg,player:a.player,pin:a.pin});T.who=a.player;T.pin=a.pin}
+  catch(e){if(e.status===401||e.status===400){delete ls.auth[lg];save();signin(e.message,a.player)}else main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  const n=T.st.open&&T.st.open.n;
+  if(T.dirty&&T.draftWho===T.who&&T.draftN===n)T.base=baseline();else{T.draft=draftFrom(T.me.mine);T.dirty=false;T.msg=''}
+  T.draftWho=T.who;T.draftN=n;drawTeam()
+}
+function signin(msg,p){
+  const has=new Set(T.st.has_pin);p=p||T.pick||null;
+  main.innerHTML=`<div class="card"><h2 style="font-size:22px">Who are you?</h2>
+   <div class="pills" role="group" aria-label="Player" style="margin-top:10px">${D.players.map(x=>`<button data-sp="${esc(x)}" aria-pressed="${x===p}">${esc(x)}</button>`).join('')}</div>
+   ${p?`<p style="margin:6px 0 0">${has.has(p)?'Enter your PIN.':'First time? Choose a PIN, 4 to 8 digits. You\'ll need it on any phone you use, and nobody can touch your team without it.'}</p>
+   <form class="pin" id="pf"><input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="${has.has(p)?'current-password':'new-password'}" aria-label="PIN"><button class="btn">${has.has(p)?'Sign in':'Set PIN'}</button></form>`:''}
+   ${msg?`<p class="prob">${esc(msg)}</p>`:''}</div>`;
+  main.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{T.pick=b.dataset.sp;signin(null,T.pick)});
+  const f=$('#pf');if(!f)return;$('#pn').focus();
+  f.onsubmit=async e=>{e.preventDefault();const pin=$('#pn').value.trim();
+    try{await api('/api/me',{league:T.lg,player:p,pin});ls.auth=ls.auth||{};ls.auth[T.lg]={player:p,pin};save();team()}catch(err){signin(err.message,p)}}
+}
+function baseline(){  // the team that rolls over if they do nothing
+  const t=(D.teams||{})[T.who]||{},n=T.st.open?T.st.open.n:99,qs=Object.keys(t).map(Number).filter(q=>q<n).sort((a,b)=>b-a);
+  if(!qs.length)return null;
+  return {q:qs[0],rows:t[qs[0]].map(r=>({ticker:r.ticker,name:r.name,short:r.w<0,est:Math.abs(r.now??r.w)*100}))}
+}
+function draftFrom(mine){
+  const B=T.base=baseline(),bm=new Map((B?B.rows:[]).map(r=>[r.ticker,r]));
+  if(mine)return mine.rows.map(r=>{const b=bm.get(r.ticker);return r.weight==='keep'?{ticker:r.ticker,name:r.name||b?.name||r.ticker,short:!!b?.short,keep:true,est:b?b.est:0,pct:0}
+    :{ticker:r.ticker,name:r.name||b?.name||COMM[r.ticker]||r.ticker,short:r.weight<0,keep:false,pct:Math.abs(r.weight)}});
+  if(!B)return [];
+  return B.rows.filter(r=>r.est>1e-4).map(r=>({ticker:r.ticker,name:r.name,short:r.short,keep:true,est:r.est,pct:0}))
+}
+const wOf=r=>r.keep?r.est:(r.pct||0),kOf=r=>r.ticker+(r.short?' short':'');
+function judge(){
+  const S=D.settings,cap=S.max_weight*100,min=S.min_weight*100,B=T.base,bm=new Map((B?B.rows:[]).map(r=>[kOf(r),r]));
+  const per={},probs=[],rows=T.draft,picks=rows.filter(r=>r.ticker!=='CASH'),total=rows.reduce((s,r)=>s+wOf(r),0);
+  rows.forEach((r,i)=>{if(r.keep)return;
+    const b=bm.get(kOf(r)),g=b?b.est:null;
+    if(!(r.pct>0))per[i]='Give it a weight.';
+    else if(r.ticker==='CASH')return;
+    else if(r.pct>cap+1e-9&&!(g!=null&&g>cap&&r.pct<=g+.5))per[i]=g!=null&&g>cap?`It's grown to ${g.toFixed(1)}%. You can keep it there but can't add to it.`:`No more than ${cap.toFixed(1)}% in one holding.`;
+    else if(r.pct<min-1e-9&&!(g!=null&&Math.abs(r.pct-g)<=.5))per[i]=`At least ${min}% in each holding`+(g!=null&&g<min?`, or leave it at ${g.toFixed(1)}%.`:'.')});
+  if(picks.length<S.min_picks)probs.push(`Pick at least ${S.min_picks} holdings (cash doesn't count).`);
+  if(picks.length>S.max_picks)probs.push(`That's ${picks.length} holdings. The most is ${S.max_picks}.`);
+  if(Math.abs(total-100)>.05)probs.push(total<100?`${(100-total).toFixed(1)}% still to place.`:`That's ${(total-100).toFixed(1)}% too much.`);
+  let sw=null;if(B&&T.st.open.n>1){const old=new Set(B.rows.filter(r=>r.ticker!=='CASH').map(kOf)),now=new Set(picks.map(kOf));
+    sw=Math.max([...now].filter(k=>!old.has(k)).length,[...old].filter(k=>!now.has(k)).length);if(sw>S.swaps)probs.push(`That's ${sw} swaps. You get ${S.swaps} a ${W()}.`)}
+  const neg=rows.filter(r=>r.short).reduce((s,r)=>s+wOf(r),0),cash=rows.filter(r=>r.ticker==='CASH').reduce((s,r)=>s+wOf(r),0);
+  return {per,probs,total,sw,picks:picks.length,level:neg?1+cash/neg:null,ok:!probs.length&&!Object.keys(per).length}
+}
+function drawTeam(){
+  const st=T.st,o=st.open,S=D.settings,mine=T.me.mine,B=T.base,bm=new Map((B?B.rows:[]).map(r=>[kOf(r),r]));
+  if(!o){main.innerHTML=`<p class="empty">The season's last deadline has passed. See you next year.</p>`;return}
+  const nm=LONG[o.label]||o.label;
+  main.innerHTML=`<div class="card"><div class="tm-h"><h2>${esc(T.who)}'s ${nm} team</h2><button class="lnk" id="so">Not ${esc(T.who)}?</button></div>
+   <p class="soft" style="margin:4px 0 0;font-size:13.5px">Locks ${when(o.deadline)} (${left(Date.parse(o.deadline)-Date.now())}). Starts at the close on ${day(o.change)}.</p>
+   <div class="who">${D.players.map(p=>`<span class="chip ${st.submitted.includes(p)?'in':''}">${esc(p)} ${st.submitted.includes(p)?'✓ locked in':'· not yet'}</span>`).join('')}</div>
+   ${st.health?`<p class="prob">Locked-in picks can't reach the league right now. Tell whoever runs it.</p>`:''}</div>
+  <div class="note">${T.dirty?`<b>Not saved yet</b>Lock it in below. Until you do, ${mine?'your last locked-in team stands':B?`your ${PLL(B.q)} team rolls over`:'you start on cash'}.`:mine?`<b>Locked in</b>Saved ${when(mine.saved)}. Nobody else can see it until the deadline, and you can change it until then.`
+    :B?`<b>Not locked in</b>Do nothing and your ${PLL(B.q)} team rolls over as it has grown.`:`<b>Not locked in</b>Pick ${S.min_picks} to ${S.max_picks} holdings. If you don't, you start on cash.`}</div>
+  <div class="card" style="padding:2px 14px">${T.draft.length?T.draft.map((r,i)=>{const b=bm.get(kOf(r)),cash=r.ticker==='CASH',isNew=B&&!b&&!cash&&o.n>1;
+    return `<div class="pr"><div><div class="t">${esc(r.name)}${r.short?' <span class="chip">short</span>':''}${isNew?' <span class="chip">new</span>':''}</div><div class="m">${esc(meta(r.ticker))}</div></div>
+     <label class="wt"><input data-w="${i}" inputmode="decimal" value="${r.keep?r.est.toFixed(1):(r.pct||'')}" class="${r.keep?'kp':''}" aria-label="Percent in ${esc(r.name)}">%</label>
+     <div class="rowctl">${cash?'':`<span class="seg" role="group" aria-label="Long or short"><button data-ls="${i}" data-v="0" aria-pressed="${!r.short}">Long</button><button data-ls="${i}" data-v="1" aria-pressed="${r.short}">Short</button></span>`}
+      ${b?`<span class="m" id="f${i}" ${r.keep?'':'hidden'}>Moves with its price</span><button class="lnk" id="k${i}" data-keep="${i}" ${r.keep?'hidden':''}>Leave it as it grows</button>`:''}
+      <button class="lnk" data-rm="${i}" style="margin-left:auto;color:var(--soft)">Remove</button></div><div class="err" id="e${i}"></div></div>`}).join('')
+    :`<p class="soft" style="padding:12px 0;margin:0">No holdings yet. Add some below.</p>`}</div>
+  <div class="card srch"><input id="q" type="search" placeholder="Add a company: name or ticker" autocomplete="off" value="${esc(T.q)}" aria-label="Search for a company">
+   <div class="cm">${Object.entries(COMM).map(([k,v])=>`<button data-cm="${k}">${v}</button>`).join('')}<button data-cm="CASH">Cash</button></div><div id="res"></div></div>
+  <div class="card sum" id="sum"></div>`;
+  bindTeam();results();summary()
+}
+function summary(){
+  const j=judge(),o=T.st.open,S=D.settings,mine=T.me.mine;
+  T.draft.forEach((r,i)=>{const e=$('#e'+i);if(e)e.textContent=j.per[i]||''});
+  const first=j.probs[0]||Object.values(j.per)[0]||'';
+  $('#sum').innerHTML=`<div class="sl"><span>Total <b class="${Math.abs(j.total-100)>.05?'down':''}">${j.total.toFixed(1)}%</b></span><span>Holdings <b class="${j.picks<S.min_picks||j.picks>S.max_picks?'down':''}">${j.picks}</b> of ${S.min_picks}–${S.max_picks}</span>
+   ${j.sw!=null?`<span>Swaps <b class="${j.sw>S.swaps?'down':''}">${j.sw}</b> of ${S.swaps}</span>`:''}${j.level?`<span>Shorts called at <b>+${Math.round(j.level*100)}%</b></span>`:''}</div>
+   ${first?`<p class="prob">${esc(first)}</p>`:''}${T.msg?`<p class="${T.msgOk?'ok':'prob'}" style="margin:8px 0 0;font-size:13.5px">${esc(T.msg)}</p>`:''}
+   ${j.total<99.95&&j.total>0?`<button class="btn ghost small" id="fill">Put the ${(100-j.total).toFixed(1)}% left in cash</button>`:''}
+   <button class="btn" id="lock" ${j.ok&&!T.busy?'':'disabled'}>${T.busy?'Saving…':`${mine?'Update':'Lock in'} my ${LONG[o.label]||o.label} team`}</button>
+   ${mine?`<button class="btn ghost small" id="wd">${T.base?'Cancel it and roll over instead':'Cancel it'}</button>`:''}`;
+  const f=$('#fill');if(f)f.onclick=()=>{const c=T.draft.find(r=>r.ticker==='CASH'),add=Math.round((100-j.total)*10)/10;
+    if(c){c.pct=Math.round((wOf(c)+add)*10)/10;c.keep=false}else T.draft.push({ticker:'CASH',name:'Cash',short:false,keep:false,pct:add});T.dirty=true;drawTeam()};
+  $('#lock').onclick=lock;const w=$('#wd');if(w)w.onclick=withdraw
+}
+function bindTeam(){
+  $('#so').onclick=()=>{delete ls.auth[T.lg];save();T.pick=null;signin()};
+  main.querySelectorAll('[data-w]').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.w,r=T.draft[i],v=parseFloat(inp.value.replace(',','.').replace('%',''));
+    if(r.keep){r.keep=false;inp.classList.remove('kp');const k=$('#k'+i),f=$('#f'+i);if(k)k.hidden=false;if(f)f.hidden=true}
+    r.pct=Number.isFinite(v)?Math.min(100,Math.abs(v)):0;T.msg='';T.dirty=true;summary()};
+    inp.onfocus=()=>{if(inp.classList.contains('kp'))inp.select()}});
+  main.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{const r=T.draft[+b.dataset.ls],sh=b.dataset.v==='1';if(r.short===sh)return;
+    if(r.keep){r.pct=Math.round(r.est*10)/10;r.keep=false}r.short=sh;T.msg='';T.dirty=true;drawTeam()});
+  main.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{const r=T.draft[+b.dataset.keep],g=T.base.rows.find(x=>kOf(x)===kOf(r));r.keep=true;r.est=g.est;T.msg='';T.dirty=true;drawTeam()});
+  main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{T.draft.splice(+b.dataset.rm,1);T.msg='';T.dirty=true;drawTeam()});
+  main.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>add(b.dataset.cm,b.dataset.cm==='CASH'?'Cash':COMM[b.dataset.cm]));
+  let tm;$('#q').oninput=e=>{T.q=e.target.value;clearTimeout(tm);tm=setTimeout(find,350)}
+}
+function add(ticker,name){
+  if(T.draft.some(r=>r.ticker===ticker)){T.msg=`${name} is already in your team.`;T.msgOk=false;summary();return}
+  const j=judge(),room=Math.max(0,Math.min(ticker==='CASH'?100:25,Math.round((100-j.total)*10)/10));
+  const B=T.base&&T.base.rows.find(x=>x.ticker===ticker&&!x.short);
+  T.draft.push(B&&B.est>0?{ticker,name,short:false,keep:true,est:B.est,pct:0}:{ticker,name,short:false,keep:false,pct:room});
+  T.q='';T.res=null;T.msg='';T.dirty=true;drawTeam();const ins=main.querySelectorAll('[data-w]');const last=ins[ins.length-1];if(last&&!room)last.focus()
+}
+async function find(){
+  const q=T.q.trim();if(q.length<2){T.res=null;results();return}
+  try{const r=await api(`/api/search?league=${encodeURIComponent(T.lg)}&q=${encodeURIComponent(q)}`);if(T.q.trim()===q){T.res=r.results;T.err=''}}
+  catch(e){T.res=[];T.err=e.message}
+  results()
+}
+function results(){
+  const box=$('#res');if(!box)return;const q=T.q.trim();if(!q||!T.res){box.innerHTML='';return}
+  const have=new Set(T.draft.map(r=>r.ticker)),t=norm(q),allowed=new Set(D.exchange_suffixes||[]),banned=new Set((D.banned||[]).map(x=>x.toUpperCase()));
+  const typed=/^[A-Z0-9][A-Z0-9.\-=:&]{0,14}$/i.test(q)&&(/[.:=]/.test(q)||q.length<=5)&&!T.res.some(x=>x.ticker===t);
+  const tyWhy=!allowed.has(sfx(t))?`${sfx(t)||'That'} isn't one of the league's exchanges`:banned.has(t)||banned.has(t.split('.')[0])?'Banned in this league':'';
+  box.innerHTML=(T.err?`<p class="prob">${esc(T.err)}</p>`:'')+T.res.map((x,i)=>`<div class="sr"><div><b>${esc(x.name)}</b><div class="m" style="text-align:left">${esc(x.ticker)} · ${esc(x.exch)}</div></div>
+    ${!x.ok?`<span class="m">${esc(x.why)}</span>`:have.has(x.ticker)?`<span class="m">In your team</span>`:`<button class="lnk" data-add="${i}">Add</button>`}</div>`).join('')
+   +(typed?`<div class="sr"><div><b>${esc(t)}</b><div class="m" style="text-align:left">As typed. Checked in tonight's update.</div></div>${tyWhy?`<span class="m">${esc(tyWhy)}</span>`:have.has(t)?`<span class="m">In your team</span>`:`<button class="lnk" data-typed="1">Add</button>`}</div>`:'')
+   +(!T.res.length&&!typed&&!T.err?`<p class="soft" style="margin:10px 0 0">Nothing found.</p>`:'');
+  box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const x=T.res[+b.dataset.add];add(x.ticker,x.name)});
+  const ty=box.querySelector('[data-typed]');if(ty)ty.onclick=()=>add(t,t)
+}
+async function lock(){
+  const o=T.st.open;T.busy=true;T.msg='';summary();
+  try{const r=await api('/api/submit',{league:T.lg,player:T.who,pin:T.pin,n:o.n,rows:T.draft.filter(x=>x.keep?x.est>0:x.pct>0).map(x=>({ticker:x.ticker,name:x.name,weight:x.keep?'keep':(x.short?-x.pct:x.pct)}))});
+    T.me.mine=r.mine;T.dirty=false;if(!T.st.submitted.includes(T.who))T.st.submitted.push(T.who);T.msg=`Locked in. It goes live at the close on ${day(o.change)}.`;T.msgOk=true}
+  catch(e){T.msg=e.message;T.msgOk=false;if(e.status===409){T.busy=false;return team()}}
+  T.busy=false;drawTeam()
+}
+async function withdraw(){
+  T.busy=true;summary();
+  try{await api('/api/clear',{league:T.lg,player:T.who,pin:T.pin,n:T.st.open.n});T.me.mine=null;T.st.submitted=T.st.submitted.filter(p=>p!==T.who);T.draft=draftFrom(null);T.dirty=false;
+    T.msg=T.base?'Cancelled. Your team will roll over as it has grown.':'Cancelled.';T.msgOk=true}catch(e){T.msg=e.message;T.msgOk=false}
+  T.busy=false;drawTeam()
 }
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(D)draw()});
