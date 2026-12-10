@@ -3,12 +3,14 @@
   "league": "2027",
   "title": "Stock league 2027",
   "season": 2027,
-  "primary": true
+  "primary": true,
+  "entries": true
  },
  {
   "league": "test-2026",
   "title": "Test league 2026",
   "season": 2026,
-  "primary": false
+  "primary": false,
+  "entries": false
  }
 ]
