@@ -56,6 +56,10 @@ async function entries(env, fresh = false) {
     await note(env, 'token', `GitHub said ${r.status}`);
     r = await fetch(`${env.GITHUB_API}/repos/${env.REPO}/contents/docs/data/entries.json?ref=${env.BRANCH}`, { headers: { accept: 'application/vnd.github.raw+json', 'user-agent': 'stock-league' } });
   }
+  else if (r.ok) {   // the token works: clear any old warning about it
+    const h = await env.PICKS.get('health', 'json');
+    if (h && h.what === 'token') await env.PICKS.delete('health');
+  }
   if (!r.ok) throw Object.assign(new Error('entries ' + r.status), { userMessage: 'Couldn\'t read the league settings. Try again in a minute.' });
   entriesCache = await r.json(); entriesAt = Date.now(); return entriesCache;
 }
