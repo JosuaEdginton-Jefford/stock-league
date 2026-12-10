@@ -104,7 +104,7 @@ async function status(env, url, now) {
   let submitted = [];
   if (open) submitted = (await env.PICKS.list({ prefix: `sealed:${lg}:${open.n}:` })).keys.map(k => k.name.split(':').slice(3).join(':'));
   const pins = (await env.PICKS.list({ prefix: `pin:${lg}:` })).keys.map(k => k.name.split(':').slice(2).join(':'));
-  return reply({ ok: true, now: new Date(now).toISOString(), open, submitted, has_pin: pins, health: await env.PICKS.get('health', 'json') },
+  return reply({ ok: true, now: new Date(now).toISOString(), open, submitted, has_pin: pins, health: await env.PICKS.get('health', 'json'), can_save: await env.PICKS.get('writecheck') },
                200, { 'cache-control': 'no-store' });
 }
 
@@ -231,7 +231,21 @@ async function note(env, what, e) {
   await env.PICKS.put('health', JSON.stringify({ what, error: String(e && e.message || e).slice(0, 200), at: new Date().toISOString() }));
 }
 
+// Once, after setup: prove the key can write, long before the first deadline needs it.
+async function writeCheck(env, now) {
+  if (await env.PICKS.get('writecheck')) return;
+  const path = 'leagues/picks-server-check.txt', got = await gh(env, `contents/${path}?ref=${env.BRANCH}`);
+  const sha = got.ok ? (await got.json()).sha : undefined;
+  const put = await gh(env, `contents/${path}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    message: 'Picks server can write to the league', branch: env.BRANCH, ...(sha ? { sha } : {}),
+    content: b64(`The picks server wrote this on ${new Date(now).toISOString()} to check its GitHub key can save picks.\n`),
+    committer: { name: 'league-bot', email: 'league-bot@users.noreply.github.com' } }) });
+  if (!put.ok) throw new Error(`test save: GitHub said ${put.status}. The key needs Contents: Read and write on stock-league.`);
+  await env.PICKS.put('writecheck', new Date(now).toISOString());
+}
+
 async function commitDue(env, now) {
+  await writeCheck(env, now);
   const all = await entries(env, true);
   for (const [lg, L] of Object.entries(all)) {
     for (const s of L.schedule) {
