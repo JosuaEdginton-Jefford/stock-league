@@ -1,0 +1,86 @@
+{
+ "AAPL": {
+  "name": "Apple",
+  "type": "EQUITY"
+ },
+ "AMZN": {
+  "name": "Amazon.com",
+  "type": "EQUITY"
+ },
+ "AZN.L": {
+  "name": "Astrazeneca Plc Ord Shs $0.25",
+  "type": "EQUITY"
+ },
+ "BARC.L": {
+  "name": "Barclays Plc Ord 25P",
+  "type": "EQUITY"
+ },
+ "DIS": {
+  "name": "Walt Disney Company (The)",
+  "type": "EQUITY"
+ },
+ "GAW.L": {
+  "name": "Games Workshop Group Plc Ord 5P",
+  "type": "EQUITY"
+ },
+ "GRG.L": {
+  "name": "Greggs Plc Ord 2P",
+  "type": "EQUITY"
+ },
+ "GSK.L": {
+  "name": "Gsk Plc Ord 31 1/4P",
+  "type": "EQUITY"
+ },
+ "HSBA.L": {
+  "name": "Hsbc Holdings Plc Ord $0.50 (Uk",
+  "type": "EQUITY"
+ },
+ "JPM": {
+  "name": "JP Morgan Chase &",
+  "type": "EQUITY"
+ },
+ "KO": {
+  "name": "Coca-Cola Company (The)",
+  "type": "EQUITY"
+ },
+ "MSFT": {
+  "name": "Microsoft",
+  "type": "EQUITY"
+ },
+ "NKE": {
+  "name": "Nike",
+  "type": "EQUITY"
+ },
+ "NVDA": {
+  "name": "Nvidia",
+  "type": "EQUITY"
+ },
+ "SHEL.L": {
+  "name": "Shell Plc Ord Eur0.07",
+  "type": "EQUITY"
+ },
+ "SPY": {
+  "name": "State Street SPDR S&P 500 ETF T",
+  "type": "ETF"
+ },
+ "TSCO.L": {
+  "name": "Tesco Plc Ord 6 1/3P",
+  "type": "EQUITY"
+ },
+ "TSLA": {
+  "name": "Tesla",
+  "type": "EQUITY"
+ },
+ "ULVR.L": {
+  "name": "Unilever Plc Ord 3.5P",
+  "type": "EQUITY"
+ },
+ "VT": {
+  "name": "Vanguard Total World Stock Inde",
+  "type": "ETF"
+ },
+ "VWRL.L": {
+  "name": "Vanguard Funds Plc Vanguard Fts",
+  "type": "ETF"
+ }
+}
