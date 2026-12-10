@@ -53,7 +53,9 @@ async function entries(env, fresh = false) {
   if (!fresh && entriesCache && Date.now() - entriesAt < 60 * 1000) return entriesCache;
   let r = await gh(env, `contents/docs/data/entries.json?ref=${env.BRANCH}`, { headers: { accept: 'application/vnd.github.raw+json' } });
   if (r.status === 401 || r.status === 403) {   // bad token: still serve the app from the public copy, but say so
-    await note(env, 'token', `GitHub said ${r.status}`);
+    const t = env.GITHUB_TOKEN || '', shape = !t ? 'no GITHUB_TOKEN secret found' :   // never shows the key itself
+      `key found: ${t.length} characters, ${t.startsWith('github_pat_') ? 'starts github_pat_' : t.startsWith('ghp_') ? 'classic ghp_ key' : 'unexpected start'}${/\s/.test(t) ? ', contains a space or line break' : ''}`;
+    await note(env, 'token', `GitHub said ${r.status}; ${shape}`);
     r = await fetch(`${env.GITHUB_API}/repos/${env.REPO}/contents/docs/data/entries.json?ref=${env.BRANCH}`, { headers: { accept: 'application/vnd.github.raw+json', 'user-agent': 'stock-league' } });
   }
   else if (r.ok) {   // the token works: clear any old warning about it
