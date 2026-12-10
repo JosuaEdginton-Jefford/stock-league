@@ -233,7 +233,11 @@ async function note(env, what, e) {
 
 // Once, after setup: prove the key can write, long before the first deadline needs it.
 async function writeCheck(env, now) {
-  if (await env.PICKS.get('writecheck')) return;
+  if (await env.PICKS.get('writecheck')) {   // passed: drop any warning left over from a failed try
+    const h = await env.PICKS.get('health', 'json');
+    if (h && String(h.error).startsWith('test save')) await env.PICKS.delete('health');
+    return;
+  }
   const path = 'leagues/picks-server-check.txt', got = await gh(env, `contents/${path}?ref=${env.BRANCH}`);
   const sha = got.ok ? (await got.json()).sha : undefined;
   const put = await gh(env, `contents/${path}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
@@ -242,6 +246,7 @@ async function writeCheck(env, now) {
     committer: { name: 'league-bot', email: 'league-bot@users.noreply.github.com' } }) });
   if (!put.ok) throw new Error(`test save: GitHub said ${put.status}. The key needs Contents: Read and write on stock-league.`);
   await env.PICKS.put('writecheck', new Date(now).toISOString());
+  await env.PICKS.delete('health');
 }
 
 async function commitDue(env, now) {
