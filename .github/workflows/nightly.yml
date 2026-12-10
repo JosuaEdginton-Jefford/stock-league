@@ -1,0 +1,45 @@
+name: Nightly prices
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # 22:30 UTC on weekdays: after the US close all year round
+  workflow_dispatch:            # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths: ["leagues/**/picks.csv", "leagues/**/settings.json", "engine/**", "docs/*.html", "docs/*.js", "docs/*.json", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance==1.8.0
+      - name: Fetch prices and score the leagues
+        run: python engine/run.py
+      - name: Save the results in the repository
+        run: |
+          git config user.name "league-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data leagues/info.json
+          git diff --cached --quiet || (git commit -m "Prices for $(date -u +%F)" && git pull --rebase && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

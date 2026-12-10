@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Stock League</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="League">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* A pocket fantasy league table: deep green header, white cards, green up and coral down. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0b1311);--card:light-dark(#fff,#14201c);--ink:light-dark(#10211d,#e9f1ee);--soft:light-dark(#5b6b66,#9fb1ab);--line:light-dark(#dde5e1,#25332f);--deep:#00463c;--lime:#e6f5c8;--up:light-dark(#0b7a3b,#5fd08f);--down:light-dark(#c9381f,#ff8a74);--tint:light-dark(#eef6e6,#1a2a25)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:760px;margin:auto}
+header h1{font-size:24px}header p{margin:3px 0 0;font-size:13px;color:#cfe3db}
+#lg{background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:8px;height:40px;padding:0 8px;font-size:14px;max-width:46vw}
+#lg option{color:#000}
+main{max-width:760px;margin:auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.note{background:var(--lime);color:#0e3329;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.note b{display:block}.x{float:right;background:none;border:0;font-size:20px;line-height:1;padding:0 4px;min-height:32px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{background:none;border:0;padding:8px 0 9px;font-size:11.5px;font-weight:500;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--deep)}:root[data-dark] nav button[aria-current=page]{color:#8fd6b4}
+@media (prefers-color-scheme:dark){nav button[aria-current=page]{color:#8fd6b4}}
+.sec{font-size:13px;font-weight:600;color:var(--soft);margin:18px 4px 8px}
+.empty{text-align:center;color:var(--soft);padding:40px 16px}
+</style>
+<header><div class="hrow"><div><h1 id="title">Stock league</h1><p id="sub">Loading prices…</p></div><select id="lg" aria-label="League"></select></div></header>
+<main id="main" aria-live="polite"></main>
+<nav aria-label="Sections">
+<button data-v="table" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Table</button>
+<button data-v="race"><svg viewBox="0 0 24 24"><path d="M3 19l6-7 4 3 8-10"/><path d="M15 5h6v6"/></svg>Race</button>
+<button data-v="players"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
+<button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
+<button data-v="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
+</nav>
+
+<style>
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.row:last-child{border-bottom:0}
+.rk{font:700 22px/1 "Inter Tight",sans-serif;text-align:center;color:var(--soft)}.row:first-child .rk{color:var(--up)}
+.nm{font-weight:600;font-size:17px}.pot{font:700 19px/1.1 "Inter Tight",sans-serif;text-align:right}
+.chips{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.chip{border-radius:999px;padding:2px 8px;background:var(--tint);white-space:nowrap}.chip.bad{background:#fde2dc;color:#a3200d}.chip.owe{background:#ffe9b3;color:#6b4a00}
+.hold{grid-column:2/-1;font-size:12.5px;color:var(--soft);line-height:1.35}
+.mv{font-size:12px;font-weight:600}
+.bm .rk{font-size:14px}.bm .nm{font-size:15px;font-weight:500}
+</style>
+<style>
+.fig{position:relative;height:min(62vh,440px)}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,sans-serif;fill:var(--soft)}.fig .lab{font-weight:600;font-size:12.5px;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+<style>
+.pills{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.pills button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;height:38px;font-size:14px;font-weight:500}
+.pills button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.rc h2{font-size:30px}.stars{font-size:26px;color:var(--up);letter-spacing:2px;white-space:nowrap}
+.rch{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.tiles div{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--soft)}.tiles b{display:block;font:700 17px/1.2 "Inter Tight",sans-serif;color:var(--ink)}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:13.5px}th{font-weight:500;color:var(--soft);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+.box{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:3px;font-size:12px;margin:8px 0}
+.box span{color:var(--soft);display:flex;align-items:center}.box .h{justify-content:center}.box i{height:28px;border-radius:5px;background:var(--tint)}.box i.on{background:var(--deep)}
+.quote{background:var(--lime);color:#0e3329;border-radius:10px;padding:10px 12px;font-style:italic;margin:10px 0}
+@media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hd{min-width:340px}.hd td,.hd th{padding:7px 3px}.hd td:first-child{min-width:110px}.hd .chip{display:inline-block;margin-top:3px;font-size:11.5px;white-space:normal}
+</style>
+<style>
+.scroll{overflow-x:auto;margin:0 -14px;padding:0 14px}.st{min-width:640px}.st td,.st th{padding:8px 6px}.st tr.b td{color:var(--soft)}
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.aw div{background:var(--tint);border-radius:10px;padding:10px 12px}
+.aw b{display:block;font:700 17px/1.2 "Inter Tight",sans-serif}.aw small{color:var(--soft)}
+dl{margin:0;font-size:13.5px}dt{font-weight:600;margin-top:8px}dd{margin:2px 0 0;color:var(--soft)}
+pre{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:0}
+.btn{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-weight:600;font-size:16px;margin-top:12px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s),main=$('#main'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const gbp=x=>(x<0?'-£':'£')+Math.round(Math.abs(x)).toLocaleString('en-GB');
+const pc=(x,d=1)=>x==null?'–':(x>0?'+':x<0?'-':'')+Math.abs(x*100).toFixed(d)+'%';
+const pp=(x,d=1)=>x==null?'–':(x*100).toFixed(d)+'%',n2=x=>x==null?'–':x.toFixed(2);
+const cls=x=>x>0.00005?'up':x<-0.00005?'down':'';
+const day=s=>{const d=new Date(s+'T12:00:00Z');return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
+const COL=['#00875a','#e5533d','#2d6cdf','#e0a100','#8e44ad','#00a3bf','#d4458a','#6b8e23','#8b5a2b','#5c6bc0'];
+const LONG={Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+const PL=q=>(D.period_labels||[])[q-1]||('Q'+q),PLL=q=>LONG[PL(q)]||PL(q),W=()=>D.period_word||'quarter';
+let D=null,view='table',who=null,qv=null,ls={};
+try{ls=JSON.parse(localStorage.getItem('league')||'{}')}catch(_){}
+const save=()=>{try{localStorage.setItem('league',JSON.stringify(ls))}catch(_){}};
+
+async function load(name){
+  main.innerHTML='<p class="empty">Loading…</p>';
+  try{const r=await fetch('data/'+name+'.json?t='+Date.now());D=await r.json()}catch(e){main.innerHTML='<p class="empty">Couldn\'t load the league. Check your signal and try again.</p>';return}
+  $('#title').textContent=D.title;
+  const gen=D.generated?new Date(D.generated):null;
+  $('#sub').textContent=D.started?`Prices as of ${day(D.as_of)} · ${PLL(D.quarter)}`+(gen?` · updated ${gen.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}`:''):`Season starts at the close on ${day(D.quarter_dates[0])}`;
+  who=who&&D.players.includes(who)?who:D.players[0];qv=D.quarter;draw()
+}
+function draw(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));({table,race,players,stats,chat})[view]();window.scrollTo(0,0)}
+
+function tip(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||ls.tipped)return '';
+  return `<div class="note"><button class="x" id="tipx" aria-label="Hide">×</button><b>Put it on your home screen</b>iPhone: tap Share, then Add to Home Screen. Android: tap ⋮, then Add to Home screen.</div>`
+}
+function table(){
+  const lb=D.leaderboard,flags=D.missing&&D.missing.length?`<div class="note"><b>No prices for ${esc(D.missing.join(', '))}</b>Check those tickers in the picks file.</div>`:'';
+  const pre=D.started?'':`<div class="note"><b>The season starts at the close on ${day(D.quarter_dates[0])}</b>Everyone's on ${gbp(D.settings.pot)}. Picks are due by 10pm the night before.</div>`;
+  main.innerHTML=tip()+pre+flags+`<div class="card" style="padding:4px 12px">${lb.map(r=>`
+   <button class="row" data-p="${esc(r.player)}"><span class="rk">${r.rank}</span><span class="nm">${esc(r.player)}</span><span class="pot num">${gbp(r.pot)}</span>
+   <span class="chips">${D.started?`<span class="chip num ${cls(r.today)}">${pc(r.today)} today</span><span class="chip num ${cls(r.week)}">${pc(r.week)} week</span>
+   ${r.move&&r.move!=='='?`<span class="mv ${r.move[0]==='▲'?'up':'down'}">${esc(r.move)}</span>`:''}<span class="soft num">${pc(r.overall)} overall</span>`:''}
+   ${r.referee&&r.referee!=='OK'?`<span class="chip bad">${esc(r.referee)}</span>`:''}${r.debt?`<span class="chip owe">Owes ${gbp(r.debt)}</span>`:''}</span>
+   ${r.holdings?`<span class="hold">${esc(r.holdings)}</span>`:''}</button>`).join('')}</div>
+   <p class="sec">Benchmarks, if they'd started with ${gbp(D.settings.pot)}</p>
+   <div class="card bm" style="padding:4px 12px">${D.benchmarks.map(b=>`<div class="row"><span class="rk">${b.rank}</span><span class="nm">${esc(b.player)}</span><span class="pot num">${gbp(b.pot)}</span>
+   <span class="chips">${D.started?`<span class="chip num ${cls(b.today)}">${pc(b.today)} today</span><span class="chip num ${cls(b.week)}">${pc(b.week)} week</span><span class="soft">${esc(b.beat)}</span>`:''}</span></div>`).join('')}</div>
+   ${D.margin_calls.length?`<p class="sec">Margin calls this season</p><div class="card">${D.margin_calls.slice().reverse().map(m=>`<p style="margin:0 0 6px"><b>${esc(m.player)}</b> on ${esc(m.name.replace(' (short, margin called)',''))}, ${day(m.date)}${m.debt?` <span class="chip owe">${gbp(m.debt)} debt</span>`:''}</p>`).join('')}</div>`:''}`;
+  main.querySelectorAll('.row[data-p]').forEach(b=>b.onclick=()=>{who=b.dataset.p;qv=D.quarter;view='players';draw()});
+  const x=$('#tipx');if(x)x.onclick=()=>{ls.tipped=1;save();table()}
+}
+
+function race(){
+  if(!D.started||D.history.dates.length<3){main.innerHTML='<p class="empty">The race chart starts once the season has a few days of prices.</p>';return}
+  const order=[...D.leaderboard.map(r=>r.player)];
+  main.innerHTML=`<div class="card"><h2 style="font-size:20px">${esc(D.leaderboard[0].player)} leads with ${gbp(D.leaderboard[0].pot)}</h2><p class="soft" style="margin:4px 0 8px;font-size:13px">Everyone's pot since the start. Dashed line is the S&amp;P 500.</p><div class="fig"><svg id="sv" role="img" aria-label="Pots over time"></svg></div>
+  <div class="key">${order.map(p=>`<span><i style="background:${COL[D.players.indexOf(p)%10]}"></i>${esc(p)}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,var(--soft) 0 4px,transparent 4px 7px)"></i>S&amp;P 500</span></div></div>`;
+  const s=$('#sv'),drawC=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    const h=D.history,n=h.dates.length,all=[...Object.values(h.players).flat(),...h.benchmarks['S&P 500']];
+    let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||500;lo-=pad;hi+=pad;
+    const L=8,R=W<520?66:84,T=10,B=26,X=i=>L+(W-L-R)*i/(Math.max(n-1,1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+    const step=[500,1000,2000,2500,5000].find(v=>(hi-lo)/v<=6)||10000,ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
+    const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+    const every=D.quarter_dates.length>6?(W<520?3:1):1;
+    const qx=D.quarter_dates.slice(1,-1).map((q,k)=>{const i=h.dates.findIndex(d=>d>q);return i>0?`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/>${(k+1)%every?'':`<text x="${X(i)+4}" y="${H-8}">${PL(k+2)}</text>`}`:''}).join('');
+    let labs=order.map(p=>({p,y:Y(h.players[p][n-1]),c:COL[D.players.indexOf(p)%10]})).sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
+    s.innerHTML=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-R+6}" y="${Y(v)+4}" class="num">${'£'+(v/1000).toLocaleString('en-GB',{maximumFractionDigits:1})+'k'}</text>`).join('')+qx
+     +`<text x="${L}" y="${H-8}">${PL(1)}</text><path d="${line(h.benchmarks['S&P 500'])}" fill="none" stroke="var(--soft)" stroke-width="1.6" stroke-dasharray="4 3"/>`
+     +[...order].reverse().map(p=>`<path d="${line(h.players[p])}" fill="none" stroke="${COL[D.players.indexOf(p)%10]}" stroke-width="${p===order[0]?3:2}" stroke-linejoin="round"/>`).join('')
+     +labs.map(l=>`<circle cx="${X(n-1)}" cy="${Y(h.players[l.p][n-1])}" r="3.5" fill="${l.c}"/>`).join('')};
+  drawC();const ro=new ResizeObserver(drawC);ro.observe(s)
+}
+
+function players(){
+  const r=D.reports[who]?.[qv]||D.reports[who]?.[D.quarter];
+  const qs=Object.keys(D.reports[who]||{}).map(Number);
+  let h=`<div class="pills" role="group" aria-label="Player">${D.players.map(p=>`<button data-w="${esc(p)}" aria-pressed="${p===who}">${esc(p)}</button>`).join('')}</div>`;
+  if(qs.length>1)h+=`<div class="pills" role="group" aria-label="Quarter">${qs.map(q=>`<button data-q="${q}" aria-pressed="${q==qv}">${PL(q)}</button>`).join('')}</div>`;
+  if(!r||!r.holdings.length){main.innerHTML=h+`<p class="empty">No picks for ${esc(who)} yet.</p>`;bindP();return}
+  const st=r.stats,maxRow=['Punchy','Balanced','Cautious'],cols=['Sleeper','Tinkerer','Panicker'];
+  h+=`<div class="card rc"><div class="rch"><div><h2>${esc(r.player)}</h2><p class="soft" style="margin:2px 0 0">${PLL(r.quarter)} ${D.season}, ranked ${r.rank} of ${r.of}</p></div><div class="stars" role="img" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div></div>
+  ${r.referee&&r.referee!=='OK'?`<p style="margin:8px 0 0"><span class="chip bad">Referee: ${esc(r.referee)}</span></p>`:''}${r.debt?`<p style="margin:8px 0 0"><span class="chip owe">Owes ${gbp(r.debt)}, repaid from next ${W()}'s pot</span></p>`:''}
+  <div class="tiles"><div>Pot<b class="num">${gbp(r.pot)}</b></div><div>This ${W()}<b class="num ${cls(r.quarter_return)}">${pc(r.quarter_return)}</b></div><div>Overall<b class="num ${cls(r.overall)}">${pc(r.overall)}</b></div><div>Group average<b class="num">${pc(r.group_average)}</b></div></div>
+  <div class="scroll"><table class="hd"><tr><th>What they held</th><th>Size</th><th>Now</th><th>Return</th><th>Added</th></tr>${r.holdings.map(x=>`<tr><td>${esc(x.name)}${x.debt?` <span class="chip owe">${gbp(x.debt)} debt</span>`:''}${x.now>D.settings.max_weight+1e-6&&x.name!=='Cash'?` <span class="chip">over a third: keep, can't add</span>`:''}</td><td class="num">${pp(x.weight,0)}</td><td class="num soft">${x.now==null?'–':pp(x.now,1)}</td><td class="num ${cls(x.ret)}">${pc(x.ret)}</td><td class="num ${cls(x.added)}">${pc(x.added)}</td></tr>`).join('')}</table></div>
+  <p class="soft" style="font-size:12.5px;margin:6px 0 0">Size is what they picked. Now is its share of their pot today, after it has grown or shrunk. Leave a holding at its Now figure and it can stay above a third or below 5%.</p>
+  <div class="quote">${esc(r.note)}</div>
+  <p class="sec" style="margin-top:14px">What kind of investor</p>
+  <div class="box"><span></span>${cols.map(c=>`<span class="h">${c}</span>`).join('')}${maxRow.map(m=>`<span>${m}</span>`+cols.map(c=>`<i class="${m===r.style&&c===r.habit?'on':''}"></i>`).join('')).join('')}</div>
+  <p class="sec" style="margin-top:14px">Against the market</p>
+  <table><tr><th></th><th>This ${W()}</th><th>Overall</th><th>You vs it</th></tr>${r.vs.map(v=>`<tr><td>${esc(v.name)}</td><td class="num">${pc(v.quarter)}</td><td class="num">${pc(v.overall)}</td><td class="num ${cls(v.you_vs)}"><b>${pc(v.you_vs)}</b></td></tr>`).join('')}</table>
+  <p class="sec" style="margin-top:14px">The clever stats${st.weeks<8?`, from week 8 (${st.weeks??0} so far)`:''}</p>
+  <div class="tiles"><div>Sharpe<b class="num">${n2(st.sharpe)}</b></div><div>Beta<b class="num">${n2(st.beta)}</b></div><div>Alpha<b class="num">${pc(st.alpha)}</b></div><div>Worst fall<b class="num">${pp(st.worst_fall)}</b></div>
+  <div>Volatility<b class="num">${pp(st.volatility)}</b></div><div>Beat tracker<b class="num">${pp(st.beat_tracker,0)}</b></div><div>Swap effect<b class="num ${cls(st.swap_effect)}">${pc(st.swap_effect)}</b></div><div>Twin<b>${esc(st.twin??'–')}</b></div></div></div>`;
+  main.innerHTML=h;bindP();main.querySelectorAll('.pills [aria-pressed=true]').forEach(b=>b.scrollIntoView({block:'nearest',inline:'center'}))
+}
+function bindP(){main.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{who=b.dataset.w;players()});main.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qv=+b.dataset.q;players()})}
+
+function stats(){
+  const S=D.stats.rows,names=[...D.leaderboard.map(r=>r.player),'S&P 500','World tracker'];
+  if(!S[D.players[0]]||(S[D.players[0]].weeks||0)<8){main.innerHTML=`<p class="empty">Stats start after 8 weeks of prices. ${S[D.players[0]]?.weeks||0} so far.</p>`;return}
+  const cols=[['Sharpe','sharpe',n2],['Beta','beta',n2],['Alpha','alpha',pc],['Volatility','volatility',pp],['Market-driven','market_driven',x=>pp(x,0)],['Worst fall','worst_fall',pp],['Best week','best_week',pc],['Worst week','worst_week',pc],['Beat tracker','beat_tracker',x=>pp(x,0)],['Swap effect','swap_effect',pc],['Twin','twin',x=>esc(x??'–')],['S&amp;P beta','sp_beta',n2]];
+  main.innerHTML=`<div class="card"><h2 style="font-size:20px">Awards</h2><p class="soft" style="margin:4px 0 10px;font-size:13px">From ${S[D.players[0]].weeks} weeks of Friday closes.</p><div class="aw">${D.awards.map(a=>`<div><small>${esc(a.award)}</small><b>${esc(a.winner)}</b><small>${esc(a.why)}</small></div>`).join('')}</div></div>
+  <div class="card"><div class="scroll"><table class="st"><tr><th>Player</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${names.map(n=>`<tr class="${D.players.includes(n)?'':'b'}"><td>${esc(n)}</td>${cols.map(c=>`<td class="num">${S[n]&&S[n][c[1]]!==undefined?c[2](S[n][c[1]]):''}</td>`).join('')}</tr>`).join('')}</table></div></div>
+  <div class="card"><h3>What they mean</h3><dl>
+  <dt>Sharpe</dt><dd>Return above a ${pp(D.settings.savings_rate,0)} savings account, divided by how bumpy the ride was. Over a year, above 1 is very good.</dd>
+  <dt>Beta</dt><dd>How hard you move with the world market. At 1.3, a 1% market week usually moves you about 1.3%.</dd>
+  <dt>Alpha</dt><dd>What you've made beyond what your beta explains. Good picks or good luck.</dd>
+  <dt>Market-driven</dt><dd>How much of your movement is just the market. At 90% you've rebuilt the ETF you weren't allowed to buy.</dd>
+  <dt>Worst fall</dt><dd>Biggest drop from a high point.</dd><dt>Beat tracker</dt><dd>Share of weeks you beat the world tracker.</dd>
+  <dt>Swap effect</dt><dd>Your return minus what your opening picks would have made if you'd never touched them.</dd><dt>Twin</dt><dd>The mate whose portfolio moves most like yours.</dd></dl></div>`
+}
+
+function chat(){
+  if(!D.started){main.innerHTML='<p class="empty">The first weekly message is ready after the first Friday of the season.</p>';return}
+  const txt=D.chat.join('\n');
+  main.innerHTML=`<div class="card"><h2 style="font-size:20px">This week's message</h2><p class="soft" style="margin:4px 0 12px;font-size:13px">Copy it into the group chat.</p><pre id="msg">${esc(txt)}</pre><button class="btn" id="cp">Copy message</button></div>`;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cp').textContent='Copied'}catch(_){const g=getSelection(),r=document.createRange();r.selectNodeContents($('#msg'));g.removeAllRanges();g.addRange(r);$('#cp').textContent='Selected, now copy'}setTimeout(()=>$('#cp').textContent='Copy message',1800)}
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(D)draw()});
+$('#lg').onchange=e=>{ls.league=e.target.value;save();load(ls.league)};
+(async()=>{
+  let idx=[];try{idx=await (await fetch('data/index.json?t='+Date.now())).json()}catch(_){}
+  if(!idx.length){main.innerHTML='<p class="empty">No league data yet. It appears after the first nightly update.</p>';return}
+  const pick=idx.find(l=>l.league===ls.league)||idx.find(l=>l.primary)||idx[0];
+  $('#lg').innerHTML=idx.map(l=>`<option value="${esc(l.league)}"${l===pick?' selected':''}>${esc(l.title)}</option>`).join('');
+  $('#lg').hidden=idx.length<2;load(pick.league)
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
