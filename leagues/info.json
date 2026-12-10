@@ -1,86 +1,107 @@
 {
  "AAPL": {
-  "name": "Apple",
+  "long": "Apple Inc.",
+  "short": "Apple Inc.",
   "type": "EQUITY"
  },
  "AMZN": {
-  "name": "Amazon.com",
+  "long": "Amazon.com, Inc.",
+  "short": "Amazon.com, Inc.",
   "type": "EQUITY"
  },
  "AZN.L": {
-  "name": "Astrazeneca Plc Ord Shs $0.25",
+  "long": "AstraZeneca PLC",
+  "short": "ASTRAZENECA PLC ORD SHS $0.25",
   "type": "EQUITY"
  },
  "BARC.L": {
-  "name": "Barclays Plc Ord 25P",
+  "long": "Barclays PLC",
+  "short": "BARCLAYS PLC ORD 25P",
   "type": "EQUITY"
  },
  "DIS": {
-  "name": "Walt Disney Company (The)",
+  "long": "The Walt Disney Company",
+  "short": "Walt Disney Company (The)",
   "type": "EQUITY"
  },
  "GAW.L": {
-  "name": "Games Workshop Group Plc Ord 5P",
+  "long": "Games Workshop Group PLC",
+  "short": "GAMES WORKSHOP GROUP PLC ORD 5P",
   "type": "EQUITY"
  },
  "GRG.L": {
-  "name": "Greggs Plc Ord 2P",
+  "long": "Greggs plc",
+  "short": "GREGGS PLC ORD 2P",
   "type": "EQUITY"
  },
  "GSK.L": {
-  "name": "Gsk Plc Ord 31 1/4P",
+  "long": "GSK plc",
+  "short": "GSK PLC ORD 31 1/4P",
   "type": "EQUITY"
  },
  "HSBA.L": {
-  "name": "Hsbc Holdings Plc Ord $0.50 (Uk",
+  "long": "HSBC Holdings plc",
+  "short": "HSBC HOLDINGS PLC ORD $0.50 (UK",
   "type": "EQUITY"
  },
  "JPM": {
-  "name": "JP Morgan Chase &",
+  "long": "JPMorgan Chase & Co.",
+  "short": "JP Morgan Chase & Co.",
   "type": "EQUITY"
  },
  "KO": {
-  "name": "Coca-Cola Company (The)",
+  "long": "The Coca-Cola Company",
+  "short": "Coca-Cola Company (The)",
   "type": "EQUITY"
  },
  "MSFT": {
-  "name": "Microsoft",
+  "long": "Microsoft Corporation",
+  "short": "Microsoft Corporation",
   "type": "EQUITY"
  },
  "NKE": {
-  "name": "Nike",
+  "long": "NIKE, Inc.",
+  "short": "Nike, Inc.",
   "type": "EQUITY"
  },
  "NVDA": {
-  "name": "Nvidia",
+  "long": "NVIDIA Corporation",
+  "short": "NVIDIA Corporation",
   "type": "EQUITY"
  },
  "SHEL.L": {
-  "name": "Shell Plc Ord Eur0.07",
+  "long": "Shell plc",
+  "short": "SHELL PLC ORD EUR0.07",
   "type": "EQUITY"
  },
  "SPY": {
-  "name": "State Street SPDR S&P 500 ETF T",
+  "long": "State Street SPDR S&P 500 ETF Trust",
+  "short": "State Street SPDR S&P 500 ETF T",
   "type": "ETF"
  },
  "TSCO.L": {
-  "name": "Tesco Plc Ord 6 1/3P",
+  "long": "Tesco PLC",
+  "short": "TESCO PLC ORD 6 1/3P",
   "type": "EQUITY"
  },
  "TSLA": {
-  "name": "Tesla",
+  "long": "Tesla, Inc.",
+  "short": "Tesla, Inc.",
   "type": "EQUITY"
  },
  "ULVR.L": {
-  "name": "Unilever Plc Ord 3.5P",
+  "long": "Unilever PLC",
+  "short": "UNILEVER PLC ORD 3.5P",
   "type": "EQUITY"
  },
  "VT": {
-  "name": "Vanguard Total World Stock Inde",
+  "long": "Vanguard Total World Stock Index Fund ETF Shares",
+  "short": "Vanguard Total World Stock Inde",
   "type": "ETF"
  },
  "VWRL.L": {
-  "name": "Vanguard Funds Plc Vanguard Fts",
+  "long": "Vanguard FTSE All-World UCITS ETF",
+  "short": "VANGUARD FUNDS PLC VANGUARD FTS",
   "type": "ETF"
  }
 }
