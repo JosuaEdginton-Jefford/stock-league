@@ -83,7 +83,8 @@ def write_entries():
         if not S.get('entries'): continue
         out[name] = dict(title=S['title'], season=S['season'], players=S['players'], period_word=L.periods(S)[2], schedule=L.schedule(S),
                          rules={k: S[k] for k in ('max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps')},
-                         exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []), commodities=L.COMMODITIES)
+                         exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []), commodities=L.COMMODITIES,
+                         pin_from=S.get('pin_from', name))
     os.makedirs(os.path.join(ROOT, 'docs', 'data'), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, 'docs', 'data', 'entries.json'), 'w'), indent=1)
     return out
@@ -110,7 +111,7 @@ def main():
         names = {k: {'name': display(v, k), 'type': v.get('type', '')} for k, v in cache.items()}
         out = L.compute(S, picks, prices, names, as_of, today=min(today, dt.date(S['season'] + 1, 1, 1)))
         out.update(league=name, title=S['title'], generated=dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), missing=sorted(missing),
-                   rules=S.get('rules', {}), entries=name in entries, exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []),
+                   rules=S.get('rules', {}), entries=name in entries, pin_from=S.get('pin_from', name), exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []),
                    settings={k: S[k] for k in ('pot', 'max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps', 'savings_rate')})
         path = os.path.join(ROOT, 'docs', 'data', name + '.json')
         if not prices and os.path.exists(path):

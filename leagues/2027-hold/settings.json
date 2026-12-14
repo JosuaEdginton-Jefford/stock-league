@@ -1,0 +1,53 @@
+{
+ "title": "Hold league 2027",
+ "season": 2027,
+ "primary": false,
+ "players": [
+  "Ameer",
+  "Jos",
+  "Asfan",
+  "Finn"
+ ],
+ "pot": 10000,
+ "max_weight": 0.3333333333,
+ "min_weight": 0.05,
+ "min_picks": 4,
+ "max_picks": 6,
+ "swaps": 0,
+ "savings_rate": 0.04,
+ "benchmarks": {
+  "S&P 500": "SPY",
+  "World tracker": "VT"
+ },
+ "exchange_suffixes": [
+  "",
+  ".L",
+  ".DE",
+  ".PA",
+  ".AS",
+  ".MI",
+  ".MC",
+  ".SW",
+  ".HK",
+  ".AX",
+  ".TO",
+  ".T"
+ ],
+ "banned": [
+  "SMT.L",
+  "XLON:SMT",
+  "FCIT.L",
+  "XLON:FCIT",
+  "PCT.L",
+  "XLON:PCT",
+  "ATST.L",
+  "XLON:ATST",
+  "MNKS.L",
+  "XLON:MNKS",
+  "AAIF.L",
+  "XLON:AAIF"
+ ],
+ "period": "year",
+ "entries": true,
+ "pin_from": "2027"
+}

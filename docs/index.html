@@ -250,9 +250,9 @@ async function team(){
   const lg=D.league;if(!T||T.lg!==lg)T={lg,res:null,q:''};
   main.innerHTML='<p class="empty">Loading your team…</p>';
   try{T.st=await api('/api/status?league='+encodeURIComponent(lg))}catch(e){main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
-  const a=(ls.auth||{})[lg];if(!a){signin();return}
+  T.ak=D.pin_from||lg;const a=(ls.auth||{})[T.ak];if(!a){signin();return}
   try{T.me=await api('/api/me',{league:lg,player:a.player,pin:a.pin});T.who=a.player;T.pin=a.pin}
-  catch(e){if(e.status===401||e.status===400){delete ls.auth[lg];save();signin(e.message,a.player)}else main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  catch(e){if(e.status===401||e.status===400){delete ls.auth[T.ak];save();signin(e.message,a.player)}else main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
   const n=T.st.open&&T.st.open.n;
   if(T.dirty&&T.draftWho===T.who&&T.draftN===n)T.base=baseline();else{T.draft=draftFrom(T.me.mine);T.dirty=false;T.msg=''}
   T.draftWho=T.who;T.draftN=n;drawTeam()
@@ -267,7 +267,7 @@ function signin(msg,p){
   main.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{T.pick=b.dataset.sp;signin(null,T.pick)});
   const f=$('#pf');if(!f)return;$('#pn').focus();
   f.onsubmit=async e=>{e.preventDefault();const pin=$('#pn').value.trim();
-    try{await api('/api/me',{league:T.lg,player:p,pin});ls.auth=ls.auth||{};ls.auth[T.lg]={player:p,pin};save();team()}catch(err){signin(err.message,p)}}
+    try{await api('/api/me',{league:T.lg,player:p,pin});ls.auth=ls.auth||{};ls.auth[T.ak]={player:p,pin};save();team()}catch(err){signin(err.message,p)}}
 }
 function baseline(){  // the team that rolls over if they do nothing
   const t=(D.teams||{})[T.who]||{},n=T.st.open?T.st.open.n:99,qs=Object.keys(t).map(Number).filter(q=>q<n).sort((a,b)=>b-a);
@@ -301,14 +301,14 @@ function judge(){
 }
 function drawTeam(){
   const st=T.st,o=st.open,S=D.settings,mine=T.me.mine,B=T.base,bm=new Map((B?B.rows:[]).map(r=>[kOf(r),r]));
-  if(!o){main.innerHTML=`<p class="empty">The season's last deadline has passed. See you next year.</p>`;return}
-  const nm=LONG[o.label]||o.label;
+  if(!o){main.innerHTML=`<p class="empty">${W()==='year'?'Teams are locked for the year. No changes until it ends.':'The season\'s last deadline has passed. See you next year.'}</p>`;return}
+  const nm=W()==='year'?`${o.label} hold`:LONG[o.label]||o.label;
   main.innerHTML=`<div class="card"><div class="tm-h"><h2>${esc(T.who)}'s ${nm} team</h2><button class="lnk" id="so">Not ${esc(T.who)}?</button></div>
    <p class="soft" style="margin:4px 0 0;font-size:13.5px">Locks ${when(o.deadline)} (${left(Date.parse(o.deadline)-Date.now())}). Starts at the close on ${day(o.change)}.</p>
    <div class="who">${D.players.map(p=>`<span class="chip ${st.submitted.includes(p)?'in':''}">${esc(p)} ${st.submitted.includes(p)?'✓ locked in':'· not yet'}</span>`).join('')}</div>
    ${st.health?`<p class="prob">Locked-in picks can't reach the league right now. Tell whoever runs it.</p>`:''}</div>
   <div class="note">${T.dirty?`<b>Not saved yet</b>Lock it in below. Until you do, ${mine?'your last locked-in team stands':B?`your ${PLL(B.q)} team rolls over`:'you start on cash'}.`:mine?`<b>Locked in</b>Saved ${when(mine.saved)}. Nobody else can see it until the deadline, and you can change it until then.`
-    :B?`<b>Not locked in</b>Do nothing and your ${PLL(B.q)} team rolls over as it has grown.`:`<b>Not locked in</b>Pick ${S.min_picks} to ${S.max_picks} holdings. If you don't, you start on cash.`}</div>
+    :B?`<b>Not locked in</b>Do nothing and your ${PLL(B.q)} team rolls over as it has grown.`:`<b>Not locked in</b>Pick ${S.min_picks} to ${S.max_picks} holdings. If you don't, you start on cash.${W()==='year'?' This team is fixed for the whole year: no swaps, no reweighting.':''}`}</div>
   <div class="card" style="padding:2px 14px">${T.draft.length?T.draft.map((r,i)=>{const b=bm.get(kOf(r)),cash=r.ticker==='CASH',isNew=B&&!b&&!cash&&o.n>1;
     return `<div class="pr"><div><div class="t">${esc(r.name)}${r.short?' <span class="chip">short</span>':''}${isNew?' <span class="chip">new</span>':''}</div><div class="m">${esc(meta(r.ticker))}</div></div>
      <label class="wt"><input data-w="${i}" inputmode="decimal" value="${r.keep?r.est.toFixed(1):(r.pct||'')}" class="${r.keep?'kp':''}" aria-label="Percent in ${esc(r.name)}">%</label>
@@ -329,14 +329,14 @@ function summary(){
    ${j.sw!=null?`<span>Swaps <b class="${j.sw>S.swaps?'down':''}">${j.sw}</b> of ${S.swaps}</span>`:''}${j.level?`<span>Shorts called at <b>+${Math.round(j.level*100)}%</b></span>`:''}</div>
    ${first?`<p class="prob">${esc(first)}</p>`:''}${T.msg?`<p class="${T.msgOk?'ok':'prob'}" style="margin:8px 0 0;font-size:13.5px">${esc(T.msg)}</p>`:''}
    ${j.total<99.95&&j.total>0?`<button class="btn ghost small" id="fill">Put the ${(100-j.total).toFixed(1)}% left in cash</button>`:''}
-   <button class="btn" id="lock" ${j.ok&&!T.busy?'':'disabled'}>${T.busy?'Saving…':`${mine?'Update':'Lock in'} my ${LONG[o.label]||o.label} team`}</button>
+   <button class="btn" id="lock" ${j.ok&&!T.busy?'':'disabled'}>${T.busy?'Saving…':`${mine?'Update':'Lock in'} my ${W()==='year'?'hold':LONG[o.label]||o.label} team`}</button>
    ${mine?`<button class="btn ghost small" id="wd">${T.base?'Cancel it and roll over instead':'Cancel it'}</button>`:''}`;
   const f=$('#fill');if(f)f.onclick=()=>{const c=T.draft.find(r=>r.ticker==='CASH'),add=Math.round((100-j.total)*10)/10;
     if(c){c.pct=Math.round((wOf(c)+add)*10)/10;c.keep=false}else T.draft.push({ticker:'CASH',name:'Cash',short:false,keep:false,pct:add});T.dirty=true;drawTeam()};
   $('#lock').onclick=lock;const w=$('#wd');if(w)w.onclick=withdraw
 }
 function bindTeam(){
-  $('#so').onclick=()=>{delete ls.auth[T.lg];save();T.pick=null;signin()};
+  $('#so').onclick=()=>{delete ls.auth[T.ak];save();T.pick=null;signin()};
   main.querySelectorAll('[data-w]').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.w,r=T.draft[i],v=parseFloat(inp.value.replace(',','.').replace('%',''));
     if(r.keep){r.keep=false;inp.classList.remove('kp');const k=$('#k'+i),f=$('#f'+i);if(k)k.hidden=false;if(f)f.hidden=true}
     r.pct=Number.isFinite(v)?Math.min(100,Math.abs(v)):0;T.msg='';T.dirty=true;summary()};

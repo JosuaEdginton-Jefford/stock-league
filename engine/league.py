@@ -62,6 +62,8 @@ MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 
 def periods(S):
     """Change dates: the close on 31 Dec before the season, then the last day of each quarter or month."""
     y = S['season']
+    if S.get('period') == 'year':   # buy and hold: pick once, no changes all season
+        return [dt.date(y - 1, 12, 31), dt.date(y, 12, 31)], [str(y)], 'year'
     if S.get('period', 'quarter') == 'month':
         ends = [dt.date(y, m + 1, 1) - dt.timedelta(1) if m < 12 else dt.date(y, 12, 31) for m in range(1, 13)]
         return [dt.date(y - 1, 12, 31)] + ends, MONTHS[:], 'month'

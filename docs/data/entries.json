@@ -129,6 +129,74 @@
    "COFFEE": "KC=F",
    "COCOA": "CC=F",
    "SUGAR": "SB=F"
-  }
+  },
+  "pin_from": "2027"
+ },
+ "2027-hold": {
+  "title": "Hold league 2027",
+  "season": 2027,
+  "players": [
+   "Ameer",
+   "Jos",
+   "Asfan",
+   "Finn"
+  ],
+  "period_word": "year",
+  "schedule": [
+   {
+    "n": 1,
+    "label": "2027",
+    "change": "2026-12-31",
+    "deadline": "2026-12-30T22:00:00Z"
+   }
+  ],
+  "rules": {
+   "max_weight": 0.3333333333,
+   "min_weight": 0.05,
+   "min_picks": 4,
+   "max_picks": 6,
+   "swaps": 0
+  },
+  "exchange_suffixes": [
+   "",
+   ".L",
+   ".DE",
+   ".PA",
+   ".AS",
+   ".MI",
+   ".MC",
+   ".SW",
+   ".HK",
+   ".AX",
+   ".TO",
+   ".T"
+  ],
+  "banned": [
+   "SMT.L",
+   "XLON:SMT",
+   "FCIT.L",
+   "XLON:FCIT",
+   "PCT.L",
+   "XLON:PCT",
+   "ATST.L",
+   "XLON:ATST",
+   "MNKS.L",
+   "XLON:MNKS",
+   "AAIF.L",
+   "XLON:AAIF"
+  ],
+  "commodities": {
+   "GOLD": "GC=F",
+   "SILVER": "SI=F",
+   "PLATINUM": "PL=F",
+   "COPPER": "HG=F",
+   "BRENT": "BZ=F",
+   "NATGAS": "NG=F",
+   "WHEAT": "ZW=F",
+   "COFFEE": "KC=F",
+   "COCOA": "CC=F",
+   "SUGAR": "SB=F"
+  },
+  "pin_from": "2027"
  }
 }

@@ -80,17 +80,18 @@ async function sha(text) {
 }
 async function auth(env, L, lg, player, pin, create = false) {
   if (!L.players.includes(player)) return { error: 'That name isn\'t in this league.' };
+  const pl = L.pin_from || lg;   // leagues can share one PIN per player
   if (!/^\d{4,8}$/.test(String(pin || ''))) return { error: 'Your PIN is 4 to 8 digits.' };
-  const fk = `fail:${lg}:${player}`, fails = +(await env.PICKS.get(fk) || 0);
+  const fk = `fail:${pl}:${player}`, fails = +(await env.PICKS.get(fk) || 0);
   if (fails >= 8) return { error: 'Too many wrong PINs. Wait 15 minutes and try again.', status: 429 };
-  const rec = await env.PICKS.get(`pin:${lg}:${player}`, 'json');
+  const rec = await env.PICKS.get(`pin:${pl}:${player}`, 'json');
   if (!rec) {
     if (!create) return { error: 'Set your PIN first.' };
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
-    await env.PICKS.put(`pin:${lg}:${player}`, JSON.stringify({ salt, hash: await sha(`${salt}|${lg}|${player}|${pin}`), set: new Date().toISOString() }));
+    await env.PICKS.put(`pin:${pl}:${player}`, JSON.stringify({ salt, hash: await sha(`${salt}|${pl}|${player}|${pin}`), set: new Date().toISOString() }));
     return { ok: true, created: true };
   }
-  if (await sha(`${rec.salt}|${lg}|${player}|${pin}`) !== rec.hash) {
+  if (await sha(`${rec.salt}|${pl}|${player}|${pin}`) !== rec.hash) {
     await env.PICKS.put(fk, String(fails + 1), { expirationTtl: 900 });
     return fails + 1 >= 8 ? { error: 'Too many wrong PINs. Wait 15 minutes and try again.', status: 429 } : { error: 'Wrong PIN.', status: 401 };
   }
@@ -103,7 +104,7 @@ async function status(env, url, now) {
   const lg = url.searchParams.get('league'), L = await league(env, lg), open = openPeriod(L, now);
   let submitted = [];
   if (open) submitted = (await env.PICKS.list({ prefix: `sealed:${lg}:${open.n}:` })).keys.map(k => k.name.split(':').slice(3).join(':'));
-  const pins = (await env.PICKS.list({ prefix: `pin:${lg}:` })).keys.map(k => k.name.split(':').slice(2).join(':'));
+  const pins = (await env.PICKS.list({ prefix: `pin:${L.pin_from || lg}:` })).keys.map(k => k.name.split(':').slice(2).join(':'));
   return reply({ ok: true, now: new Date(now).toISOString(), open, submitted, has_pin: pins, health: await env.PICKS.get('health', 'json'), can_save: await env.PICKS.get('writecheck') },
                200, { 'cache-control': 'no-store' });
 }
