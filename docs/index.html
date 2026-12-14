@@ -302,7 +302,7 @@ function judge(){
 function drawTeam(){
   const st=T.st,o=st.open,S=D.settings,mine=T.me.mine,B=T.base,bm=new Map((B?B.rows:[]).map(r=>[kOf(r),r]));
   if(!o){main.innerHTML=`<p class="empty">${W()==='year'?'Teams are locked for the year. No changes until it ends.':'The season\'s last deadline has passed. See you next year.'}</p>`;return}
-  const nm=W()==='year'?`${o.label} hold`:LONG[o.label]||o.label;
+  const nm=W()==='year'?`${o.label}`:LONG[o.label]||o.label;
   main.innerHTML=`<div class="card"><div class="tm-h"><h2>${esc(T.who)}'s ${nm} team</h2><button class="lnk" id="so">Not ${esc(T.who)}?</button></div>
    <p class="soft" style="margin:4px 0 0;font-size:13.5px">Locks ${when(o.deadline)} (${left(Date.parse(o.deadline)-Date.now())}). Starts at the close on ${day(o.change)}.</p>
    <div class="who">${D.players.map(p=>`<span class="chip ${st.submitted.includes(p)?'in':''}">${esc(p)} ${st.submitted.includes(p)?'✓ locked in':'· not yet'}</span>`).join('')}</div>
@@ -329,7 +329,7 @@ function summary(){
    ${j.sw!=null?`<span>Swaps <b class="${j.sw>S.swaps?'down':''}">${j.sw}</b> of ${S.swaps}</span>`:''}${j.level?`<span>Shorts called at <b>+${Math.round(j.level*100)}%</b></span>`:''}</div>
    ${first?`<p class="prob">${esc(first)}</p>`:''}${T.msg?`<p class="${T.msgOk?'ok':'prob'}" style="margin:8px 0 0;font-size:13.5px">${esc(T.msg)}</p>`:''}
    ${j.total<99.95&&j.total>0?`<button class="btn ghost small" id="fill">Put the ${(100-j.total).toFixed(1)}% left in cash</button>`:''}
-   <button class="btn" id="lock" ${j.ok&&!T.busy?'':'disabled'}>${T.busy?'Saving…':`${mine?'Update':'Lock in'} my ${W()==='year'?'hold':LONG[o.label]||o.label} team`}</button>
+   <button class="btn" id="lock" ${j.ok&&!T.busy?'':'disabled'}>${T.busy?'Saving…':`${mine?'Update':'Lock in'} my ${W()==='year'?o.label:LONG[o.label]||o.label} team`}</button>
    ${mine?`<button class="btn ghost small" id="wd">${T.base?'Cancel it and roll over instead':'Cancel it'}</button>`:''}`;
   const f=$('#fill');if(f)f.onclick=()=>{const c=T.draft.find(r=>r.ticker==='CASH'),add=Math.round((100-j.total)*10)/10;
     if(c){c.pct=Math.round((wOf(c)+add)*10)/10;c.keep=false}else T.draft.push({ticker:'CASH',name:'Cash',short:false,keep:false,pct:add});T.dirty=true;drawTeam()};
