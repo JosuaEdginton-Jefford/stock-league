@@ -7,6 +7,13 @@
   "entries": true
  },
  {
+  "league": "2027-hold",
+  "title": "Hold league 2027",
+  "season": 2027,
+  "primary": false,
+  "entries": true
+ },
+ {
   "league": "test-2026",
   "title": "Test league 2026",
   "season": 2026,
