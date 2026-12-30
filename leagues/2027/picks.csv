@@ -12,3 +12,15 @@
 # 1,Jos,XNAS:TSLA,-20%
 # 1,Jos,CASH,10%
 month,player,ticker,weight
+1,Asfan,TSM,25%
+1,Asfan,NVDA,12.5%
+1,Asfan,FTNT,25%
+1,Asfan,NVO,25%
+1,Asfan,META,12.5%
+1,Finn,SILVER,20%
+1,Finn,FTNT,10%
+1,Finn,ORCL,-15%
+1,Finn,1BRN.L,-10%
+1,Finn,AMZN,20%
+1,Finn,TSM,20%
+1,Finn,CASH,5%
