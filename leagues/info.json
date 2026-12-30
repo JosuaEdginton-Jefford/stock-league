@@ -1,4 +1,9 @@
 {
+ "1BRN.L": {
+  "long": "CoreShares Brent Oil ETC",
+  "short": "LEVERAGE SHARES PUBLIC LIMITED ",
+  "type": "EQUITY"
+ },
  "AAPL": {
   "long": "Apple Inc.",
   "short": "Apple Inc.",
@@ -22,6 +27,11 @@
  "DIS": {
   "long": "The Walt Disney Company",
   "short": "Walt Disney Company (The)",
+  "type": "EQUITY"
+ },
+ "FTNT": {
+  "long": "Fortinet, Inc.",
+  "short": "Fortinet, Inc.",
   "type": "EQUITY"
  },
  "GAW.L": {
@@ -54,6 +64,11 @@
   "short": "Coca-Cola Company (The)",
   "type": "EQUITY"
  },
+ "META": {
+  "long": "Meta Platforms, Inc.",
+  "short": "Meta Platforms, Inc.",
+  "type": "EQUITY"
+ },
  "MSFT": {
   "long": "Microsoft Corporation",
   "short": "Microsoft Corporation",
@@ -69,10 +84,25 @@
   "short": "NVIDIA Corporation",
   "type": "EQUITY"
  },
+ "NVO": {
+  "long": "Novo Nordisk A/S",
+  "short": "Novo Nordisk A/S",
+  "type": "EQUITY"
+ },
+ "ORCL": {
+  "long": "Oracle Corporation",
+  "short": "Oracle Corporation",
+  "type": "EQUITY"
+ },
  "SHEL.L": {
   "long": "Shell plc",
   "short": "SHELL PLC ORD EUR0.07",
   "type": "EQUITY"
+ },
+ "SI=F": {
+  "long": null,
+  "short": "Silver Mar 27",
+  "type": "FUTURE"
  },
  "SPY": {
   "long": "State Street SPDR S&P 500 ETF Trust",
@@ -87,6 +117,11 @@
  "TSLA": {
   "long": "Tesla, Inc.",
   "short": "Tesla, Inc.",
+  "type": "EQUITY"
+ },
+ "TSM": {
+  "long": "Taiwan Semiconductor Manufacturing Company Limited",
+  "short": "Taiwan Semiconductor Manufactur",
   "type": "EQUITY"
  },
  "ULVR.L": {
