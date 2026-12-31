@@ -9,6 +9,11 @@
   "short": "Apple Inc.",
   "type": "EQUITY"
  },
+ "ADBE": {
+  "long": "Adobe Inc.",
+  "short": "Adobe Inc.",
+  "type": "EQUITY"
+ },
  "AMZN": {
   "long": "Amazon.com, Inc.",
   "short": "Amazon.com, Inc.",
