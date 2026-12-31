@@ -59,6 +59,11 @@
   "short": "Alphabet Inc.",
   "type": "EQUITY"
  },
+ "GRAB": {
+  "long": "Grab Holdings Limited",
+  "short": "Grab Holdings Limited",
+  "type": "EQUITY"
+ },
  "GRG.L": {
   "long": "Greggs plc",
   "short": "GREGGS PLC ORD 2P",
@@ -133,6 +138,11 @@
   "long": null,
   "short": "Silver Mar 27",
   "type": "FUTURE"
+ },
+ "SMWH.L": {
+  "long": "WH Smith PLC",
+  "short": "WH SMITH PLC ORD 22 6/67P",
+  "type": "EQUITY"
  },
  "SPY": {
   "long": "State Street SPDR S&P 500 ETF Trust",
