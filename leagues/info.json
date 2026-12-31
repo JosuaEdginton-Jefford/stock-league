@@ -44,6 +44,16 @@
   "short": "Brent Crude Oil Last Day Financ",
   "type": "FUTURE"
  },
+ "CRWD": {
+  "long": "CrowdStrike Holdings, Inc.",
+  "short": "CrowdStrike Holdings, Inc.",
+  "type": "EQUITY"
+ },
+ "CRWV": {
+  "long": "CoreWeave, Inc.",
+  "short": "CoreWeave, Inc.",
+  "type": "EQUITY"
+ },
  "DIS": {
   "long": "The Walt Disney Company",
   "short": "Walt Disney Company (The)",
@@ -92,6 +102,11 @@
  "KO": {
   "long": "The Coca-Cola Company",
   "short": "Coca-Cola Company (The)",
+  "type": "EQUITY"
+ },
+ "MANU": {
+  "long": null,
+  "short": "Manchester",
   "type": "EQUITY"
  },
  "MDT": {
