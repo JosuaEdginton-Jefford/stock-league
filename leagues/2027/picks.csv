@@ -30,9 +30,10 @@ month,player,ticker,weight
 1,Jos,SWP.TO,15%
 1,Jos,GOOG,20%
 1,Jos,CASH,5%
-1,Ameer,CRWD,-15%
+1,Ameer,CRWD,-10%
 1,Ameer,GRAB,25%
 1,Ameer,CRWV,-10%
-1,Ameer,BRK-B,25%
-1,Ameer,GOOG,20%
+1,Ameer,BRK-B,20%
+1,Ameer,GOOG,25%
 1,Ameer,MANU,-5%
+1,Ameer,CASH,5%
