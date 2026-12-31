@@ -84,6 +84,11 @@
   "short": "Coca-Cola Company (The)",
   "type": "EQUITY"
  },
+ "MDT": {
+  "long": "Medtronic plc",
+  "short": "Medtronic plc.",
+  "type": "EQUITY"
+ },
  "META": {
   "long": "Meta Platforms, Inc.",
   "short": "Meta Platforms, Inc.",
@@ -92,6 +97,11 @@
  "MSFT": {
   "long": "Microsoft Corporation",
   "short": "Microsoft Corporation",
+  "type": "EQUITY"
+ },
+ "MU": {
+  "long": "Micron Technology, Inc.",
+  "short": "Micron Technology, Inc.",
   "type": "EQUITY"
  },
  "NKE": {
