@@ -14,6 +14,11 @@
   "short": "Amazon.com, Inc.",
   "type": "EQUITY"
  },
+ "ASML": {
+  "long": "ASML Holding N.V.",
+  "short": "ASML Holding N.V. - New York Re",
+  "type": "EQUITY"
+ },
  "AZN.L": {
   "long": "AstraZeneca PLC",
   "short": "ASTRAZENECA PLC ORD SHS $0.25",
@@ -23,6 +28,16 @@
   "long": "Barclays PLC",
   "short": "BARCLAYS PLC ORD 25P",
   "type": "EQUITY"
+ },
+ "BRK-B": {
+  "long": "Berkshire Hathaway Inc.",
+  "short": "Berkshire Hathaway Inc. New",
+  "type": "EQUITY"
+ },
+ "BZ=F": {
+  "long": "Brent Crude Oil Last Day Financial Futures",
+  "short": "Brent Crude Oil Last Day Financ",
+  "type": "FUTURE"
  },
  "DIS": {
   "long": "The Walt Disney Company",
@@ -37,6 +52,11 @@
  "GAW.L": {
   "long": "Games Workshop Group PLC",
   "short": "GAMES WORKSHOP GROUP PLC ORD 5P",
+  "type": "EQUITY"
+ },
+ "GOOG": {
+  "long": "Alphabet Inc.",
+  "short": "Alphabet Inc.",
   "type": "EQUITY"
  },
  "GRG.L": {
@@ -108,6 +128,11 @@
   "long": "State Street SPDR S&P 500 ETF Trust",
   "short": "State Street SPDR S&P 500 ETF T",
   "type": "ETF"
+ },
+ "SWP.TO": {
+  "long": "Swiss Water Decaffeinated Coffee Inc.",
+  "short": "SWISS WATER DECAFFEINATED COFFE",
+  "type": "EQUITY"
  },
  "TSCO.L": {
   "long": "Tesco PLC",
