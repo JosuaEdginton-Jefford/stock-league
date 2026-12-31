@@ -256,7 +256,8 @@ async function commitDue(env, now) {
   for (const [lg, L] of Object.entries(all)) {
     for (const s of L.schedule) {
       if (Date.parse(s.deadline) + GRACE > now) break;                 // not due yet (the schedule is in order)
-      if (await env.PICKS.get(`done:${lg}:${s.n}`)) continue;
+      const done = await env.PICKS.get(`done:${lg}:${s.n}`, 'json');   // written for this deadline? (it can be moved later)
+      if (done && (done.deadline ? done.deadline === s.deadline : Date.parse(done.at) >= Date.parse(s.deadline))) continue;
       const keys = (await env.PICKS.list({ prefix: `sealed:${lg}:${s.n}:` })).keys;
       const sealed = [];
       for (const k of keys) {
@@ -264,7 +265,7 @@ async function commitDue(env, now) {
         if (rec) sealed.push({ player: k.name.split(':').slice(3).join(':'), rows: rec.rows });
       }
       if (sealed.length) await writePicks(env, lg, s, sealed);
-      await env.PICKS.put(`done:${lg}:${s.n}`, JSON.stringify({ at: new Date(now).toISOString(), players: sealed.map(x => x.player) }));
+      await env.PICKS.put(`done:${lg}:${s.n}`, JSON.stringify({ at: new Date(now).toISOString(), deadline: s.deadline, players: sealed.map(x => x.player) }));
     }
   }
 }

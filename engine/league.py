@@ -98,7 +98,9 @@ def schedule(S):
     ST, labels, word = periods(S); out = []
     for n in range(1, len(ST)):
         c = change_day(ST[n - 1]); due = dt.datetime.combine(c - dt.timedelta(1), dt.time(22), ZoneInfo('Europe/London'))
-        out.append(dict(n=n, label=labels[n - 1], change=c.isoformat(), deadline=due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')))
+        due = due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        due = S.get('deadline_overrides', {}).get(str(n), due)   # a deadline moved by hand
+        out.append(dict(n=n, label=labels[n - 1], change=c.isoformat(), deadline=due))
     return out
 
 def parse_weight(x):

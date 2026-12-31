@@ -48,5 +48,8 @@
   "XLON:AAIF"
  ],
  "period": "month",
- "entries": true
+ "entries": true,
+ "deadline_overrides": {
+  "1": "2027-01-01T00:00:00Z"
+ }
 }
