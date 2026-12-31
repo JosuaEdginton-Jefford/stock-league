@@ -130,7 +130,8 @@
    "COCOA": "CC=F",
    "SUGAR": "SB=F"
   },
-  "pin_from": "2027"
+  "pin_from": "2027",
+  "sealed": false
  },
  "2027-hold": {
   "title": "ETF league 2027",
@@ -197,6 +198,7 @@
    "COCOA": "CC=F",
    "SUGAR": "SB=F"
   },
-  "pin_from": "2027"
+  "pin_from": "2027",
+  "sealed": false
  }
 }

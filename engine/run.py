@@ -84,7 +84,7 @@ def write_entries():
         out[name] = dict(title=S['title'], season=S['season'], players=S['players'], period_word=L.periods(S)[2], schedule=L.schedule(S),
                          rules={k: S[k] for k in ('max_weight', 'min_weight', 'min_picks', 'max_picks', 'swaps')},
                          exchange_suffixes=S['exchange_suffixes'], banned=S.get('banned', []), commodities=L.COMMODITIES,
-                         pin_from=S.get('pin_from', name))
+                         pin_from=S.get('pin_from', name), sealed=S.get('sealed', True))
     os.makedirs(os.path.join(ROOT, 'docs', 'data'), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, 'docs', 'data', 'entries.json'), 'w'), indent=1)
     return out

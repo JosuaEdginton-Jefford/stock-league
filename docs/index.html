@@ -307,7 +307,7 @@ function drawTeam(){
    <p class="soft" style="margin:4px 0 0;font-size:13.5px">Locks ${when(o.deadline)} (${left(Date.parse(o.deadline)-Date.now())}). Starts at the close on ${day(o.change)}.</p>
    <div class="who">${D.players.map(p=>`<span class="chip ${st.submitted.includes(p)?'in':''}">${esc(p)} ${st.submitted.includes(p)?'✓ locked in':'· not yet'}</span>`).join('')}</div>
    ${st.health?`<p class="prob">Locked-in picks can't reach the league right now. Tell whoever runs it.</p>`:''}</div>
-  <div class="note">${T.dirty?`<b>Not saved yet</b>Lock it in below. Until you do, ${mine?'your last locked-in team stands':B?`your ${PLL(B.q)} team rolls over`:'you start on cash'}.`:mine?`<b>Locked in</b>Saved ${when(mine.saved)}. Nobody else can see it until the deadline, and you can change it until then.`
+  <div class="note">${T.dirty?`<b>Not saved yet</b>Lock it in below. Until you do, ${mine?'your last locked-in team stands':B?`your ${PLL(B.q)} team rolls over`:'you start on cash'}.`:mine?`<b>Locked in</b>Saved ${when(mine.saved)}. ${T.st.sealed===false?'It shows in the league within a few minutes':'Nobody else can see it until the deadline'}, and you can change it until then.`
     :B?`<b>Not locked in</b>Do nothing and your ${PLL(B.q)} team rolls over as it has grown.`:`<b>Not locked in</b>Pick ${S.min_picks} to ${S.max_picks} holdings. If you don't, you start on cash.${W()==='year'?' This team is fixed for the whole year: no swaps, no reweighting.':''}`}</div>
   <div class="card" style="padding:2px 14px">${T.draft.length?T.draft.map((r,i)=>{const b=bm.get(kOf(r)),cash=r.ticker==='CASH',isNew=B&&!b&&!cash&&o.n>1;
     return `<div class="pr"><div><div class="t">${esc(r.name)}${r.short?' <span class="chip">short</span>':''}${isNew?' <span class="chip">new</span>':''}</div><div class="m">${esc(meta(r.ticker))}</div></div>
@@ -376,7 +376,7 @@ function results(){
 async function lock(){
   const o=T.st.open;T.busy=true;T.msg='';summary();
   try{const r=await api('/api/submit',{league:T.lg,player:T.who,pin:T.pin,n:o.n,rows:T.draft.filter(x=>x.keep?x.est>0:x.pct>0).map(x=>({ticker:x.ticker,name:x.name,weight:x.keep?'keep':(x.short?-x.pct:x.pct)}))});
-    T.me.mine=r.mine;T.dirty=false;if(!T.st.submitted.includes(T.who))T.st.submitted.push(T.who);T.msg=`Locked in. It goes live at the close on ${day(o.change)}.`;T.msgOk=true}
+    T.me.mine=r.mine;T.dirty=false;if(!T.st.submitted.includes(T.who))T.st.submitted.push(T.who);T.msg=r.warning||`Locked in. ${T.st.sealed===false?'It shows in the league in a few minutes, and goes':'It goes'} live at the close on ${day(o.change)}.`;T.msgOk=!r.warning}
   catch(e){T.msg=e.message;T.msgOk=false;if(e.status===409){T.busy=false;return team()}}
   T.busy=false;drawTeam()
 }

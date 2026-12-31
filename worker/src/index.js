@@ -105,7 +105,7 @@ async function status(env, url, now) {
   let submitted = [];
   if (open) submitted = (await env.PICKS.list({ prefix: `sealed:${lg}:${open.n}:` })).keys.map(k => k.name.split(':').slice(3).join(':'));
   const pins = (await env.PICKS.list({ prefix: `pin:${L.pin_from || lg}:` })).keys.map(k => k.name.split(':').slice(2).join(':'));
-  return reply({ ok: true, now: new Date(now).toISOString(), open, submitted, has_pin: pins, health: await env.PICKS.get('health', 'json'), can_save: await env.PICKS.get('writecheck') },
+  return reply({ ok: true, now: new Date(now).toISOString(), open, submitted, sealed: L.sealed !== false, has_pin: pins, health: await env.PICKS.get('health', 'json'), can_save: await env.PICKS.get('writecheck') },
                200, { 'cache-control': 'no-store' });
 }
 
@@ -127,7 +127,16 @@ async function submit(env, b, now) {
   if (v.error) return fail(400, v.error);
   const rec = { rows: v.rows, saved: new Date(now).toISOString() };
   await env.PICKS.put(`sealed:${b.league}:${open.n}:${b.player}`, JSON.stringify(rec));
-  return reply({ ok: true, open, mine: rec });
+  const warning = await publishNow(env, L, b.league, open, b.player, v.rows);
+  return reply({ ok: true, open, mine: rec, ...(warning ? { warning } : {}) });
+}
+
+// Leagues with "sealed": false show picks straight away: write them to GitHub now, not at the deadline.
+// If that fails, the copy kept here still gets written at the deadline.
+async function publishNow(env, L, lg, open, player, rows) {
+  if (L.sealed !== false) return null;
+  try { await writePicks(env, lg, open, [{ player, rows }]); return null; }
+  catch (e) { await note(env, 'commit', e); return 'Saved, but it couldn\'t reach the league yet. It will be added at the deadline.'; }
 }
 
 async function clear(env, b, now) {
@@ -136,7 +145,8 @@ async function clear(env, b, now) {
   const open = openPeriod(L, now);
   if (!open || +b.n !== open.n) return fail(409, 'That deadline has passed.');
   await env.PICKS.delete(`sealed:${b.league}:${open.n}:${b.player}`);
-  return reply({ ok: true, open, mine: null });
+  const warning = await publishNow(env, L, b.league, open, b.player, []);
+  return reply({ ok: true, open, mine: null, ...(warning ? { warning } : {}) });
 }
 
 // The app checks every rule against live prices; this only stops junk getting into the picks file.
@@ -254,6 +264,16 @@ async function commitDue(env, now) {
   await writeCheck(env, now);
   const all = await entries(env, true);
   for (const [lg, L] of Object.entries(all)) {
+    const open = openPeriod(L, now);   // unsealed league: publish picks locked in before it was unsealed
+    if (L.sealed === false && open && !(await env.PICKS.get(`pubsync:${lg}:${open.n}`))) {
+      const sealed = [];
+      for (const k of (await env.PICKS.list({ prefix: `sealed:${lg}:${open.n}:` })).keys) {
+        const rec = await env.PICKS.get(k.name, 'json');
+        if (rec) sealed.push({ player: k.name.split(':').slice(3).join(':'), rows: rec.rows });
+      }
+      if (sealed.length) await writePicks(env, lg, open, sealed);
+      await env.PICKS.put(`pubsync:${lg}:${open.n}`, new Date(now).toISOString());
+    }
     for (const s of L.schedule) {
       if (Date.parse(s.deadline) + GRACE > now) break;                 // not due yet (the schedule is in order)
       const done = await env.PICKS.get(`done:${lg}:${s.n}`, 'json');   // written for this deadline? (it can be moved later)
@@ -286,7 +306,7 @@ async function writePicks(env, lg, s, sealed) {
     for (const x of sealed) for (const row of x.rows)
       kept.push(`${s.n},${x.player},${row.ticker},${row.weight === 'keep' ? 'keep' : row.weight + '%'}`);
     const put = await gh(env, `contents/${path}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-      message: `${s.label} picks from ${sealed.map(x => x.player).join(', ')}`, content: b64(kept.join('\n') + '\n'), sha: file.sha, branch: env.BRANCH,
+      message: sealed.every(x => !x.rows.length) ? `${sealed.map(x => x.player).join(', ')} cancelled ${s.label} picks` : `${s.label} picks from ${sealed.map(x => x.player).join(', ')}`, content: b64(kept.join('\n') + '\n'), sha: file.sha, branch: env.BRANCH,
       committer: { name: 'league-bot', email: 'league-bot@users.noreply.github.com' } }) });
     if (put.ok) { await env.PICKS.delete('health'); return; }
     if (put.status !== 409 && put.status !== 422) throw new Error(`saving ${path}: GitHub said ${put.status}`);
