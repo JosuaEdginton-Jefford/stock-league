@@ -3,17 +3,17 @@
 # Same rules otherwise: 4 to 6 holdings, at most a third each, at least 5% each, shorts allowed (margin called as usual), no ETFs.
 # Players lock in from the app (Team tab, switch league to ETF league 2027). The picks server writes them here.
 month,player,ticker,weight
-1,Jos,BRK-B,33.3%
-1,Jos,GOOG,25%
-1,Jos,NKE,-25%
-1,Jos,ASML,16.7%
-1,Asfan,GOOG,25%
-1,Asfan,MDT,25%
-1,Asfan,MU,25%
-1,Asfan,AMZN,25%
 1,Ameer,META,15%
 1,Ameer,GRAB,20%
 1,Ameer,ORCL,-10%
 1,Ameer,BRK-B,33%
 1,Ameer,ADBE,7%
 1,Ameer,GOOG,15%
+1,Asfan,GOOG,25%
+1,Asfan,MDT,25%
+1,Asfan,MU,25%
+1,Asfan,AMZN,25%
+1,Jos,BRK-B,33.3%
+1,Jos,GOOG,25%
+1,Jos,NKE,-25%
+1,Jos,ASML,16.7%
