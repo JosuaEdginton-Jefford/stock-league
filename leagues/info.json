@@ -69,6 +69,11 @@
   "short": "GAMES WORKSHOP GROUP PLC ORD 5P",
   "type": "EQUITY"
  },
+ "GC=F": {
+  "long": null,
+  "short": "Gold Feb 27",
+  "type": "FUTURE"
+ },
  "GOOG": {
   "long": "Alphabet Inc.",
   "short": "Alphabet Inc.",
@@ -102,6 +107,11 @@
  "KO": {
   "long": "The Coca-Cola Company",
   "short": "Coca-Cola Company (The)",
+  "type": "EQUITY"
+ },
+ "LLY": {
+  "long": "Eli Lilly and Company",
+  "short": "Eli Lilly and Company",
   "type": "EQUITY"
  },
  "MANU": {
