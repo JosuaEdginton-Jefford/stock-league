@@ -51,7 +51,7 @@
  "entries": true,
  "pin_from": "2027",
  "deadline_overrides": {
-  "1": "2027-01-01T00:00:00Z"
+  "1": "2027-01-02T00:00:00Z"
  },
  "sealed": false
 }
